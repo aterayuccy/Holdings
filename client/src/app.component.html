@@ -1,11 +1,11 @@
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="/" [attr.aria-label]="t.brand" (click)="navigate('/', $event)">
-      <svg class="wordmark" aria-hidden="true" viewBox="0 0 101 20">
+      <svg class="brand-icon" aria-hidden="true" viewBox="0 0 29 20">
         <rect class="brand-mark" width="29" height="20" rx="5.5"/>
         <path class="brand-bars" d="M8.5 15V10M14.5 15V5M20.5 15V7.5"/>
-        <text x="32" [attr.y]="lang === 'zh' ? 16.2 : 17.3" textLength="69" lengthAdjust="spacingAndGlyphs">{{ t.brand }}</text>
       </svg>
+      <span>{{ t.brand }}</span>
     </a>
     <div class="menu-wrap" #menuWrap (focusout)="leaveMenu($event)" (keydown.escape)="dismissMenu()">
       <button #menuButton type="button" class="menu-trigger" [attr.aria-label]="username ? t.accountMenu + ' · ' + username : t.menu" [attr.aria-expanded]="menuOpen" aria-controls="account-menu" (click)="menuOpen = !menuOpen">
