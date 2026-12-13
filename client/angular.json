@@ -5,7 +5,7 @@
     "analytics": false
   },
   "projects": {
-    "share-balance": {
+    "holdings": {
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",
@@ -48,7 +48,7 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "buildTarget": "share-balance:build:development",
+            "buildTarget": "holdings:build:development",
             "proxyConfig": "proxy.json"
           }
         }

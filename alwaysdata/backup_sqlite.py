@@ -1,4 +1,4 @@
-"""Create a private, consistent snapshot of an existing Share Balance database."""
+"""Create a private, consistent snapshot of an existing Holdings database."""
 import argparse
 from contextlib import closing
 from datetime import datetime, timezone

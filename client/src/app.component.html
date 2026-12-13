@@ -1,11 +1,23 @@
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="/" [attr.aria-label]="t.brand" (click)="navigate('/', $event)">
+    <a class="brand" href="/" aria-label="Holdings" (click)="navigate('/', $event)">
       <svg class="brand-icon" aria-hidden="true" viewBox="0 0 29 20">
         <rect class="brand-mark" width="29" height="20" rx="5.5"/>
         <path class="brand-bars" d="M8.5 15V10M14.5 15V5M20.5 15V7.5"/>
       </svg>
-      <span>{{ t.brand }}</span>
+      <svg class="brand-script" aria-hidden="true" viewBox="0 0 268 86" fill="currentColor" fill-rule="evenodd">
+        <path d="M12 30C-4 35 0 9 21 5C36 2 36 12 30 30L20 56Q17 63 12 60Q10 59 12 55C16 47 18 39 22 27C26 15 31 5 22 9C7 14 5 27 13 26Q17 25 12 30Z"/>
+        <path d="M8 42C16 33 38 31 51 32C54 32 54 36 50 36C33 36 19 40 11 45Q6 47 8 42Z"/>
+        <path d="M34 51C35 42 43 19 47 9C49 4 59 2 57 8C51 21 45 41 43 50C40 64 51 53 57 42L60 44C53 60 31 72 34 51Z"/>
+        <path d="M73 28C62 28 52 40 52 51C52 66 72 65 80 46C86 32 81 27 73 28ZM76 34C81 40 69 60 63 55C57 50 69 26 76 34Z"/>
+        <path d="M78 31C73 30 70 39 73 43C77 48 86 46 94 37L93 33C86 40 81 43 78 41L79 35Z"/>
+        <path d="M85 47C87 33 99 2 111 2C126 2 108 34 94 43C88 64 102 55 109 43L112 45C102 65 81 67 85 47ZM96 36C107 27 116 5 111 7C106 9 99 26 96 36Z"/>
+        <path d="M132 34C126 20 109 30 105 46C100 64 116 68 125 50C124 64 138 65 149 44L146 42C138 54 129 64 137 38L148 7C150 1 140 3 138 9ZM128 36C127 43 118 58 114 55C109 51 121 25 128 36Z"/>
+        <path d="M152 27C156 26 160 27 158 32L152 49C148 61 158 54 167 39L167 45C154 66 138 66 143 48L149 31Q150 28 152 27ZM153 15C155 7 165 8 163 15C161 23 151 22 153 15Z"/>
+        <path d="M167 29C168 26 176 26 175 30L172 39C181 24 198 22 193 38L188 52C186 59 196 52 201 42L204 44C195 63 175 67 180 49L184 36C186 29 173 40 167 57C165 63 156 61 158 56Z"/>
+        <path d="M222 34C216 19 198 31 195 47C192 64 207 66 215 52L213 60C195 68 185 83 200 83C212 83 217 74 221 60C233 52 237 43 241 34L238 32C233 42 229 49 223 53L230 31C231 27 223 25 222 34ZM219 36C217 44 208 58 204 55C199 51 213 25 219 36ZM211 65C209 72 205 80 200 79C195 78 202 70 211 65Z"/>
+        <path d="M236 35C232 29 242 21 246 26C249 29 242 31 245 37C250 45 251 51 247 56Q255 53 260 47C264 43 266 47 262 51C255 59 243 63 234 61C226 59 225 49 231 49C236 49 232 57 237 57C242 57 242 50 239 43Z"/>
+      </svg>
     </a>
     <div class="menu-wrap" #menuWrap (focusout)="leaveMenu($event)" (keydown.escape)="dismissMenu()">
       <button #menuButton type="button" class="menu-trigger" [attr.aria-label]="username ? t.accountMenu + ' · ' + username : t.menu" [attr.aria-expanded]="menuOpen" aria-controls="account-menu" (click)="menuOpen = !menuOpen">
