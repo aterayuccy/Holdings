@@ -71,10 +71,10 @@ figure {
   margin: 0;
   padding-inline: clamp(10px, 2.5vw, 36px);
 }
-figure + figure { border-inline-start: 1px solid var(--border); }
+figure + figure { box-shadow: -1px 0 var(--border); }
 figcaption { color: var(--muted); font-size: .88rem; text-align: center; overflow-wrap: anywhere; max-width: 100%; }
 figcaption strong { display: block; margin-top: 3px; font-size: clamp(1.1rem, 1.65vw, 1.5rem); color: var(--text); }
-.pie, .empty-pie { display: block; width: min(92%, 188px); aspect-ratio: 1; }
+.pie { display: block; width: min(92%, 188px); aspect-ratio: 1; flex: none; }
 .pie path { stroke: var(--surface); stroke-width: 1; stroke-linejoin: round; }
 .pie g:hover { filter: brightness(1.1); }
 .empty-pie {
@@ -87,7 +87,6 @@ figcaption strong { display: block; margin-top: 3px; font-size: clamp(1.1rem, 1.
   text-align: center;
   font-size: .83rem;
   padding: 10px;
-  width: min(100%, 148px);
 }
 .legend { list-style: none; margin: 0; padding: 0; width: min(100%, 250px); font-size: .87rem; }
 .legend li { display: grid; align-items: center; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding: 4px 0; }
@@ -125,6 +124,6 @@ td input { width: clamp(60px, 6vw, 86px); min-height: 36px; padding: .4rem; }
   figcaption, .legend, .empty-pie { font-size: .78rem; }
   .legend li { gap: 4px; }
   .legend i { width: 8px; height: 8px; }
-  .pie, .empty-pie { width: min(100%, 144px); }
+  .pie { width: min(100%, 144px); }
   .workspace-layout { width: calc(100% - 24px); margin: 16px auto; }
 }
