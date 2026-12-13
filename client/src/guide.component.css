@@ -26,7 +26,8 @@ dl { display: grid; gap: 20px; margin-top: 22px; }
 dl > div { display: grid; grid-template-columns: minmax(150px, 25%) 1fr; gap: 20px; }
 dt { color: var(--accent); font-weight: 650; line-height: 1.6; }
 dd, p { color: var(--muted); line-height: 1.7; font-size: .96rem; }
-p { margin-top: 5px; }
+dd p { margin-top: 5px; }
+.intro { margin-bottom: 22px; color: var(--text); }
 .example { font-variant-numeric: tabular-nums; color: var(--text); }
 
 @media (max-width: 680px) {

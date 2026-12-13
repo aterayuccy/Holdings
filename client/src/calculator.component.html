@@ -127,7 +127,7 @@
           <figure>
             <figcaption>{{ chart.label }}<strong>{{ money(chart.total) }}</strong></figcaption>
             @if (chart.slices.length) {
-              <svg viewBox="-51 -51 102 102" class="pie" aria-hidden="true">
+              <svg viewBox="-50 -50 100 100" class="pie" aria-hidden="true">
                 @for (slice of chart.slices; track $index) {
                   @if (slice.percent > 0) {
                     <g [attr.fill]="slice.color">
@@ -151,7 +151,7 @@
                 }
               </ul>
             } @else {
-              <div class="empty-pie">
+              <div class="pie empty-pie">
                 @if (!holdings().length) { {{ t('No holdings', '尚無持股') }} }
                 @else if (chart.total === null) { {{ t('Unavailable', '暫無資料') }} }
                 @else if (before || chart.total === 0) { {{ t('No value', '市值為零') }} }
