@@ -3,6 +3,11 @@ server/data/
 *.db
 *.mv.db
 *.lock.db
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
 
 # Local environment and editor files
 .env

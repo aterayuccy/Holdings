@@ -16,7 +16,7 @@ export function quoteBatch() {
   async function fetchQuote(symbol: string): Promise<Quote> {
     const url = new URL('api/quote', document.baseURI)
     url.searchParams.set('symbol', symbol)
-    const response = await fetch(url, { signal: AbortSignal.timeout(20000), cache: 'no-store' })
+    const response = await fetch(url, { signal: AbortSignal.timeout(20000), credentials: 'omit', mode: 'same-origin', redirect: 'error', cache: 'no-store' })
     if (!response.ok) throw new Error('quote_failed')
     const data = await response.json()
     if (typeof data.symbol !== 'string' || typeof data.currency !== 'string' || !data.currency ||

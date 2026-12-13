@@ -19,7 +19,7 @@ import java.util.Locale;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Collections;
 
 @Service
 public class YahooFinanceService {
@@ -40,9 +40,17 @@ public class YahooFinanceService {
     private final ObjectMapper mapper;
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(8))
-            .followRedirects(HttpClient.Redirect.NORMAL)
+            .followRedirects(HttpClient.Redirect.NEVER)
             .build();
-    private final ConcurrentHashMap<String, CacheEntry> cache = new ConcurrentHashMap<>();
+    // The research response includes a historical series. Limit retained entries
+    // even when requests keep using different tickers or time periods.
+    private final Map<String, CacheEntry> cache = Collections.synchronizedMap(
+            new LinkedHashMap<>(32, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, CacheEntry> eldest) {
+                    return size() > 32;
+                }
+            });
     private RateCache riskFreeRateCache;
 
     public YahooFinanceService(ObjectMapper mapper) {
@@ -432,7 +440,9 @@ public class YahooFinanceService {
     private String normalizeSymbol(String raw) {
         if (raw == null || raw.isBlank()) throw new IllegalArgumentException("請輸入標的代號");
         String symbol = raw.trim().toUpperCase(Locale.ROOT);
-        if (!symbol.matches("[A-Z0-9._^=-]{1,24}")) throw new IllegalArgumentException("標的代號格式不正確");
+        if (!symbol.matches("[A-Z0-9._^=-]{1,24}") || symbol.equals(".") || symbol.equals("..")) {
+            throw new IllegalArgumentException("標的代號格式不正確");
+        }
         return symbol.matches("\\d{4,6}") ? symbol + ".TW" : symbol;
     }
 

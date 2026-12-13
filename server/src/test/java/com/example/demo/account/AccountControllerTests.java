@@ -33,6 +33,30 @@ class AccountControllerTests {
     }
 
     @Test
+    void requestsWithoutSessionDoNotAllocateOneForProtectedActions() throws Exception {
+        mvc.perform(get("/api/account").param("action", "portfolios"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(result -> assertNull(result.getRequest().getSession(false)));
+        mvc.perform(post("/api/account").param("action", "sign-in").contentType("application/json").content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(result -> assertNull(result.getRequest().getSession(false)));
+        verifyNoInteractions(store, attempts, portfolios);
+    }
+
+    @Test
+    void duplicateJsonPropertiesAreRejectedBeforeProcessing() throws Exception {
+        var session = new MockHttpSession();
+        String guest = mvc.perform(get("/api/account").session(session))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String token = json.readTree(guest).get("csrf").asText();
+        mvc.perform(post("/api/account").param("action", "sign-in").session(session)
+                .contentType("application/json").header("X-CSRF-Token", token)
+                .content("{\"username\":\"Alice\",\"username\":\"Bob\"}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("request_invalid"));
+        verifyNoInteractions(store, attempts, portfolios);
+    }
+
+    @Test
     void loginRotatesTokensChecksPortfolioOwnerAndExpiresOnPasswordVersionChange() throws Exception {
         var session = new MockHttpSession();
         String guestId = session.getId();
@@ -54,11 +78,18 @@ class AccountControllerTests {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.accountId").value(42))
                 .andReturn().getResponse().getContentAsString();
         String authenticatedToken = json.readTree(signedIn).get("csrf").asText();
+        verify(attempts).reservePasswordCheck(42);
+        verify(attempts).clearPasswordChecks(42);
         assertNotEquals(token, authenticatedToken);
         assertNotEquals(guestId, session.getId());
         mvc.perform(post("/api/account").param("action", "portfolio-save").session(session)
                 .contentType("application/json").content("{}").header("X-CSRF-Token", token))
                 .andExpect(status().isForbidden());
+        mvc.perform(post("/api/account").param("action", "rename").session(session)
+                .contentType("application/json").content("{\"currentPassword\":\"wrong\"}")
+                .header("X-CSRF-Token", authenticatedToken)).andExpect(status().isForbidden());
+        verify(attempts, times(2)).reservePasswordCheck(42);
+        verify(attempts, times(1)).clearPasswordChecks(42);
         verifyNoInteractions(portfolios);
         mvc.perform(post("/api/account").param("action", "portfolio-save").session(session)
                 .contentType("application/json").content("{\"accountId\":999}").header("X-CSRF-Token", authenticatedToken))

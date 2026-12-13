@@ -11,3 +11,10 @@ server/data
 *.db
 *.mv.db
 *.lock.db
+**/*.sqlite*
+**/*.log
+**/.env*
+**/*.pem
+**/*.key
+.codex
+.agents

@@ -51,9 +51,9 @@ public class SqliteStore {
         return connection;
     }
 
-    private static <T> T transaction(Connection connection, SqlWork<T> work) throws SQLException {
+    private static <T> T transaction(Connection connection, boolean writing, SqlWork<T> work) throws SQLException {
         try (var sql = connection.createStatement()) {
-            sql.execute("BEGIN IMMEDIATE");
+            sql.execute(writing ? "BEGIN IMMEDIATE" : "BEGIN");
             try {
                 T result = work.run(connection);
                 sql.execute("COMMIT");
@@ -76,7 +76,7 @@ public class SqliteStore {
             try {
                 if (allowCreate) Files.createDirectories(file.getParent());
                 try (var connection = open(allowCreate)) {
-                    transaction(connection, db -> {
+                    transaction(connection, true, db -> {
                         prepareSchema(db);
                         return null;
                     });
@@ -164,7 +164,7 @@ public class SqliteStore {
     }
 
     <T> T write(SqlWork<T> work) {
-        return read(db -> transaction(db, work));
+        return read(db -> transaction(db, true, work));
     }
 
     public void checkReady() {
@@ -236,8 +236,17 @@ public class SqliteStore {
         });
     }
 
+    <T> T readPortfolio(Account user, SqlWork<T> work) {
+        return portfolioTransaction(user, false, work);
+    }
+
     <T> T writePortfolio(Account user, SqlWork<T> work) {
-        return write(db -> {
+        return portfolioTransaction(user, true, work);
+    }
+
+    // Validate the session version and access the holdings in one SQLite snapshot.
+    private <T> T portfolioTransaction(Account user, boolean writing, SqlWork<T> work) {
+        return read(connection -> transaction(connection, writing, db -> {
             try (var check = db.prepareStatement("SELECT 1 FROM accounts WHERE id = ? AND session_version = ?")) {
                 bind(check, user.id(), user.version());
                 try (var result = check.executeQuery()) {
@@ -245,7 +254,7 @@ public class SqliteStore {
                 }
             }
             return work.run(db);
-        });
+        }));
     }
 
     public void deleteAccount(Account user) {

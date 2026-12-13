@@ -101,6 +101,11 @@ export class AppComponent implements OnInit {
     });
   }
 
+  @HostListener('window:pageshow', ['$event'])
+  restoreSession(event: PageTransitionEvent) {
+    if (event.persisted) void getSession().catch(() => {});
+  }
+
   private readPage(): Page {
     const path = window.location.pathname.replace(/\/$/, '');
     return path === '/guide' || path === '/portfolio' ? path : '/';
@@ -159,12 +164,22 @@ export class AppComponent implements OnInit {
     this.selectMode(this.username ? 'account' : 'login');
     this.cd.detectChanges();
     this.dialog.nativeElement.showModal();
+    this.focusDialog();
   }
   selectMode(mode: Mode) {
     this.form?.nativeElement.reset();
     this.mode = mode;
     this.message = null;
     this.successful = false;
+    if (this.dialog.nativeElement.open) {
+      this.cd.detectChanges();
+      this.focusDialog();
+    }
+  }
+  private focusDialog() {
+    const dialog = this.dialog.nativeElement;
+    dialog.scrollTop = 0;
+    dialog.querySelector<HTMLElement>('input, .account-actions button')?.focus({ preventScroll: true });
   }
   closeDialog() { this.dialog.nativeElement.close(); }
   cancelDialog(event: Event) { if (this.busy) event.preventDefault(); }

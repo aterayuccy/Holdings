@@ -45,7 +45,8 @@ public class AccountController {
         this.store = store;
         this.portfolios = portfolios;
         this.attempts = attempts;
-        this.reader = mapper.readerFor(JsonNode.class).with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+        this.reader = mapper.readerFor(JsonNode.class)
+                .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY);
     }
 
     private record Login(Long id, long version, String csrf) {}
@@ -57,7 +58,17 @@ public class AccountController {
                          HttpServletRequest request, HttpServletResponse response) throws IOException {
         response.setHeader("Cache-Control", "no-store");
         response.setHeader("X-Content-Type-Options", "nosniff");
-        HttpSession session = request.getSession();
+        boolean read = "GET".equals(request.getMethod());
+        boolean bootstrap = read && "session".equals(action);
+        if (!bootstrap && !(read && PORTFOLIO_READS.contains(action)) && !"POST".equals(request.getMethod())) {
+            throw new ApiFailure(405, "request_invalid");
+        }
+        // Only the session endpoint needs to issue anonymous session cookies.
+        HttpSession session = request.getSession(bootstrap);
+        if (session == null) {
+            if (read) throw new ApiFailure(401, "auth_required");
+            throw new ApiFailure(403, "csrf_invalid");
+        }
         synchronized (WebUtils.getSessionMutex(session)) {
             Login login = (Login) session.getAttribute(SESSION_KEY);
             if (login == null) {
@@ -72,20 +83,10 @@ public class AccountController {
                     login = setLogin(session, null);
                 }
             }
-            if ("GET".equals(request.getMethod())) {
-                if ("session".equals(action)) {
-                    return view(account, login);
-                }
-                if (PORTFOLIO_READS.contains(action)) {
-                    requireAccount(account);
-                    verifyCsrf(login, request);
-                    return portfolios.get(account.id(), action, id);
-                }
-            }
-            if (!"POST".equals(request.getMethod())) {
-                throw new ApiFailure(405, "request_invalid");
-            }
+            if (bootstrap) return view(account, login);
+            if (read) requireAccount(account);
             verifyCsrf(login, request);
+            if (read) return portfolios.get(account, action, id);
             return post(action, readBody(request), account, request);
         }
     }
@@ -126,16 +127,24 @@ public class AccountController {
                 found = store.findUsername(name);
             }
         }
-        if (!AccountPasswords.matches(password, found == null ? null : found.passwordHash()) || found == null) {
+        if (!passwordMatches(found, password)) {
             throw new ApiFailure(401, "credentials_invalid");
         }
         return rotate(request, found);
     }
 
+    private boolean passwordMatches(SqliteStore.Account account, String password) {
+        if (account != null) attempts.reservePasswordCheck(account.id());
+        boolean valid = AccountPasswords.matches(password, account == null ? null : account.passwordHash());
+        if (!valid || account == null) return false;
+        attempts.clearPasswordChecks(account.id());
+        return true;
+    }
+
     private AccountView manage(String action, JsonNode body, SqliteStore.Account account,
                                HttpServletRequest request) {
         attempts.limit("authenticate", request.getRemoteAddr(), 40);
-        if (!AccountPasswords.matches(text(body, "currentPassword"), account.passwordHash())) {
+        if (!passwordMatches(account, text(body, "currentPassword"))) {
             throw new ApiFailure(403, "current_password_invalid");
         }
         return switch (action) {

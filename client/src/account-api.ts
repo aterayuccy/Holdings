@@ -23,7 +23,7 @@ async function send<T>(action: string, data?: Record<string, unknown>, query?: A
   for (const [key, value] of Object.entries(query ?? {})) {
     url.searchParams.set(key, String(value));
   }
-  const request: RequestInit = { credentials: 'same-origin', cache: 'no-store' };
+  const request: RequestInit = { credentials: 'same-origin', mode: 'same-origin', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(30000) };
   const headers = new Headers();
   if (action !== 'session' && session) headers.set('X-CSRF-Token', session.csrf);
   if (data !== undefined) {

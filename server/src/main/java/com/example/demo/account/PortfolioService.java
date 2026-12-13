@@ -148,8 +148,9 @@ public class PortfolioService {
         }
     }
 
-    public Object get(long ownerId, String action, String id) {
-        return store.read(db -> switch (action) {
+    public Object get(Account account, String action, String id) {
+        long ownerId = account.id();
+        return store.readPortfolio(account, db -> switch (action) {
             case "portfolios" -> Map.of("portfolios", summaries(db, ownerId));
             case "portfolio-get" -> fetchOne(db, """
                     SELECT id, name, saved_at, snapshot FROM portfolios WHERE account_id = ? AND id = ?

@@ -4,7 +4,8 @@
     @if (!managing) {
       <div class="workspace-card settings-card">
         <form class="search" (submit)="add($event)">
-          <input #ticker [value]="symbol()" (input)="symbol.set(ticker.value)" spellcheck="false" autocomplete="off"
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 11-15 0 7.5 7.5 0 0115 0zM16 16l5 5"/></svg>
+          <input #ticker maxlength="20" autocapitalize="characters" [value]="symbol()" (input)="symbol.set(ticker.value)" spellcheck="false" autocomplete="off"
             [placeholder]="t('Enter a stock symbol', '請輸入標的')" [attr.aria-label]="t('Stock symbol', '搜尋標的')">
           <button type="submit" [disabled]="pendingSearch() || !symbol().trim()">
             {{ pendingSearch() ? t('Searching…', '搜尋中…') : t('Search', '搜尋') }}
@@ -85,25 +86,25 @@
                       <small>{{ refreshing() ? t('Loading quote…', '報價更新中…') : t('Quote unavailable', '暫無報價') }}</small>
                     }
                   </td>
-                  <td>
-                    <input #quantity type="number" min="0" step="any" placeholder="0" [value]="row.holding.quantity"
+                  <td class="shares" [attr.data-label]="t('Shares held', '現有股數')">
+                    <input #quantity type="number" inputmode="decimal" min="0" step="any" placeholder="0" [value]="row.holding.quantity"
                       (input)="update(row.holding.symbol, 'quantity', quantity.value)"
                       [attr.aria-label]="row.holding.symbol + t(' shares held', ' 現有股數')">
                   </td>
-                  <td>
+                  <td class="current" [attr.data-label]="t('Current value / weight', '即時市值／比例')">
                     <strong>{{ money(row.value) }}</strong>
                     <small>{{ row.weight === null ? '—' : format(row.weight) + '%' }}</small>
                   </td>
-                  <td>
+                  <td class="desired" [attr.data-label]="t('Desired value', '期望市值')">
                     <strong>{{ money(row.desired) }}</strong>
-                    <label class="weight-input">
-                      <input #weight type="number" min="0" max="100" step="any" placeholder="0" [value]="row.holding.weight"
+                    <label class="weight-input" [attr.data-label]="t('Desired weight', '期望比例')">
+                      <input #weight type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="0" [value]="row.holding.weight"
                         (input)="update(row.holding.symbol, 'weight', weight.value)"
                         [attr.aria-label]="row.holding.symbol + t(' desired weight', ' 期望比例')">
                       <span>%</span>
                     </label>
                   </td>
-                  <td>
+                  <td class="result" [attr.data-label]="t('Trade', '調整股數')">
                     <span class="trade" [class.buy]="row.shares !== null && row.shares > 0"
                       [class.sell]="row.shares !== null && row.shares < 0">{{ trade(row.shares) }}</span>
                   </td>
@@ -152,6 +153,7 @@
               </ul>
             } @else {
               <div class="pie empty-pie">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2v9h9a10 10 0 00-9-9zM9.5 3.4A9.5 9.5 0 1020.6 14.5H9.5z"/></svg>
                 @if (!holdings().length) { {{ t('No holdings', '尚無持股') }} }
                 @else if (chart.total === null) { {{ t('Unavailable', '暫無資料') }} }
                 @else if (before || chart.total === 0) { {{ t('No value', '市值為零') }} }

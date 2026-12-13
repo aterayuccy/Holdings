@@ -131,6 +131,10 @@ export class CalculatorComponent {
     const symbol = canonicalSymbol(this.symbol())
     if (!symbol || this.pendingSearch()) return
     this.notice.set(null)
+    if (!/^[A-Z0-9^=._-]{1,20}$/.test(symbol)) {
+      this.notice.set({en: 'Enter a valid symbol, such as 2330 or AAPL.', zh: '請輸入有效的標的代號，例如 2330 或 AAPL。'})
+      return
+    }
     if (this.holdings().some(row => row.symbol === symbol)) {
       this.notice.set({en: symbol + ' is already in this portfolio.', zh: symbol + ' 已在組合中。'})
       return
@@ -147,7 +151,7 @@ export class CalculatorComponent {
         return
       }
       this.holdings.update(rows => [...rows, {symbol: quote.symbol, quantity: '0', weight: '', quote}])
-      this.symbol.set('')
+      if (canonicalSymbol(this.symbol()) === symbol) this.symbol.set('')
       if (!this.usdToTwd() && this.needsUsdRate()) await this.updateUsd(batch, ++this.fxRequest)
     } catch {
       if (generation === this.generation) this.notice.set({

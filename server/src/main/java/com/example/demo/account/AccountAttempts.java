@@ -16,7 +16,25 @@ class AccountAttempts {
     }
 
     void limit(String scope, String address, int maximum) {
-        var bucket = bucket(scope, address);
+        reserve(bucket(scope, address), maximum, 600);
+    }
+
+    // All clients share an account's short window. Reserve before verification
+    // so simultaneous requests cannot all pass a separate read-only check.
+    void reservePasswordCheck(long accountId) {
+        reserve(bucket("password", Long.toString(accountId)), 10, 60);
+    }
+
+    void clearPasswordChecks(long accountId) {
+        store.write(db -> {
+            try (var clear = db.prepareStatement("DELETE FROM attempts WHERE bucket = ?")) {
+                clear.setString(1, bucket("password", Long.toString(accountId)));
+                return clear.executeUpdate();
+            }
+        });
+    }
+
+    private void reserve(String bucket, int maximum, int windowSeconds) {
         long now = Instant.now().getEpochSecond();
         int count = store.write(db -> {
             try (var expired = db.prepareStatement("DELETE FROM attempts WHERE expires <= ?")) {
@@ -28,7 +46,7 @@ class AccountAttempts {
                     ON CONFLICT(bucket) DO UPDATE SET attempts = attempts + 1 RETURNING attempts
                     """)) {
                 bump.setString(1, bucket);
-                bump.setLong(2, now + 600);
+                bump.setLong(2, now + windowSeconds);
                 try (var row = bump.executeQuery()) {
                     row.next();
                     return row.getInt(1);
