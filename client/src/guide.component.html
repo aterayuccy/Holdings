@@ -11,8 +11,8 @@
         <div>
           <dt>{{ t('Set the currency and cash flow', '選擇幣種與金額') }}</dt>
           <dd>
-            {{ t('Choose TWD or USD for the portfolio value and cash amount. Enter a positive amount to deposit funds, a negative amount to withdraw, or 0 to rebalance existing holdings.', '選擇台幣（TWD）或美元（USD）作為市值與現金的計價幣種。投入填正數，提取填負數，只調整現有持股則填 0。') }}
-            <p class="example">{{ t('For example, to withdraw US$500, select USD and enter −500.', '例如要提取 500 美元，選擇 USD 並輸入 −500。') }}</p>
+            {{ t('Choose Deposit or Withdraw, then enter the amount without a minus sign. Select TWD or USD for all portfolio values and cash flows. Use 0 to rebalance existing holdings.', '先選「投入」或「提取」，再輸入金額，不用加負號。選擇台幣（TWD）或美元（USD）作為市值與金額的計價幣種。只調整現有持股時填 0。') }}
+            <p class="example">{{ t('To withdraw US$500, select Withdraw, enter 500 and choose USD.', '例如要提取 500 美元，選「提取」、輸入 500，再選 USD。') }}</p>
           </dd>
         </div>
         <div>
@@ -23,8 +23,12 @@
           <dt>{{ t('Read the trade column', '查看調整股數') }}</dt>
           <dd>
             {{ t('The Trade column shows how many shares to buy or sell, rounded to at most two decimal places. Estimates exclude trading fees and taxes.', '「調整股數」會自動顯示各檔需增加或減少的股數，最多顯示至小數點後兩位。試算未計入手續費與交易稅。') }}
-            <p>{{ t('Select “Refresh prices and exchange rates” to recalculate with updated quotes.', '按「更新股價與匯率」即可用最新取得的報價重新試算。') }}</p>
+            <p>{{ t('Select “Refresh prices & FX” to recalculate with updated quotes.', '按「更新股價與匯率」即可用最新取得的報價重新試算。') }}</p>
           </dd>
+        </div>
+        <div>
+          <dt>{{ t('Compare allocations', '比較調整前後的配置') }}</dt>
+          <dd>{{ t('The pie charts below the table show each holding’s share of the total value. The same color identifies a holding in both charts. The second chart appears once desired weights total 100% and the adjusted value is positive.', '表格下方的圓餅圖會顯示每檔標的占組合市值的比例。同一檔標的在兩張圖中使用相同顏色。期望比例合計為 100% 且調整後市值大於零時，就會顯示調整後的配置。') }}</dd>
         </div>
       </dl>
     </section>
@@ -42,7 +46,7 @@
         </div>
         <div>
           <dt>{{ t('Edit a saved portfolio', '編輯已儲存的組合') }}</dt>
-          <dd>{{ t('The pencil renames the portfolio. The disk saves changes to the same portfolio. Select ＋ to start a new one or × to delete a named portfolio after confirmation.', '按鉛筆可重新命名，按磁碟片會直接更新原組合。按「＋」可建立新組合。已命名的組合可按「×」，確認後刪除。') }}</dd>
+          <dd>{{ t('Go to Portfolio management. The portfolio you are editing appears first. Select its disk to save changes in place. Use the pencil to rename any portfolio, × to delete it after confirmation, or ＋ to start a new portfolio. Unnamed portfolios can also be deleted.', '前往「投資組合管理」，正在編輯的組合會排在第一筆。按磁碟片可儲存變更並更新原組合。按鉛筆可重新命名，按「×」確認後即可刪除，未命名的組合也能刪除。按「＋」可建立新組合。') }}</dd>
         </div>
         <div>
           <dt>{{ t('Open a saved portfolio', '開啟已儲存的組合') }}</dt>

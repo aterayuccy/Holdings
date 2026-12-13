@@ -36,7 +36,7 @@
 </header>
 
 <app-calculator [lang]="lang" [accountId]="accountId" [managing]="page === '/portfolio'"
-    [hidden]="page === '/guide' || (page === '/portfolio' && !accountId)" (home)="navigate('/')" />
+    [hidden]="page === '/guide' || (page === '/portfolio' && !accountId)" (home)="navigate('/')" (manage)="navigate('/portfolio', $event)" />
 
 @if (page === '/guide') {
   <app-guide [lang]="lang" />

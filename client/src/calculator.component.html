@@ -10,11 +10,20 @@
             {{ pendingSearch() ? t('Searching…', '搜尋中…') : t('Search', '搜尋') }}
           </button>
         </form>
-        <div class="cash-row">
+        <div class="control-row">
           <label>
-            <span>{{ t('Deposit / withdrawal', '投入／提取金額') }}</span>
-            <input #cashInput type="number" step="any" [value]="cash()" (input)="cash.set(cashInput.value)">
+            <span>{{ t('Cash flow', '資金操作') }}</span>
+            <select #direction [value]="withdrawal() ? 'withdraw' : 'deposit'" (change)="withdrawal.set(direction.value === 'withdraw')">
+              <option value="deposit">{{ t('Deposit', '投入') }}</option>
+              <option value="withdraw">{{ t('Withdraw', '提取') }}</option>
+            </select>
           </label>
+          <label>
+            <span>{{ t('Amount', '金額') }}</span>
+            <input #cashInput type="number" min="0" step="any" inputmode="decimal" [value]="amount()" (input)="setAmount(cashInput)">
+          </label>
+        </div>
+        <div class="control-row">
           <label>
             <span>{{ t('Currency', '計價幣種') }}</span>
             <select #currency [value]="base()" (change)="selectCurrency(currency.value)">
@@ -22,20 +31,15 @@
               <option value="USD">{{ t('USD', 'USD 美元') }}</option>
             </select>
           </label>
+          <button class="refresh-button" type="button" (click)="refresh()" [disabled]="refreshing() || !holdings().length"
+              [attr.aria-label]="t('Refresh prices and exchange rates', '更新股價與匯率')"
+              [title]="t('Refresh prices and exchange rates', '更新股價與匯率')">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-14-4M4 13a8 8 0 0 0 14 4"/>
+            </svg>
+            {{ refreshing() ? t('Refreshing…', '更新中…') : t('Refresh prices & FX', '更新股價與匯率') }}
+          </button>
         </div>
-        <dl class="totals-row">
-          <div class="total-tile">
-            <dt>{{ t('Value before', '調整前組合市值') }}</dt>
-            <dd>{{ money(view().total) }}</dd>
-          </div>
-          <div class="total-tile">
-            <dt>{{ t('Value after', '調整後組合市值') }}</dt>
-            <dd>{{ money(view().adjusted) }}</dd>
-          </div>
-        </dl>
-        <button class="refresh-button" type="button" (click)="refresh()" [disabled]="refreshing() || !holdings().length">
-          {{ refreshing() ? t('Refreshing…', '更新中…') : t('Refresh prices and exchange rates', '更新股價與匯率') }}
-        </button>
         @if (notice(); as message) {
           <p class="error" role="status">{{ message[language()] }}</p>
         }
@@ -43,76 +47,117 @@
     }
     @if (ownerId(); as id) {
       <app-saved-portfolio [class.portfolio-card]="!managing" [accountId]="id" [lang]="language()" [draft]="draft()" [managing]="managing"
-          (loaded)="restore($event)" (home)="home.emit()" />
+          (loaded)="restore($event)" (manage)="manage.emit($event)" (home)="home.emit()" />
     }
   </section>
 
   @if (!managing) {
-    <section class="table-card" [attr.aria-label]="t('Share adjustments', '股數調整')">
-      <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="t('Holdings table', '持股明細表')">
-        <table [attr.aria-label]="t('Portfolio rebalancing', '投資組合再平衡')">
-          <thead>
-            <tr>
-              <th scope="col">{{ t('Symbol / price', '標的／即時價格') }}</th>
-              <th scope="col">{{ t('Shares held', '現有股數') }}</th>
-              <th scope="col">{{ t('Current value / weight', '即時市值／比例') }}</th>
-              <th scope="col">{{ t('Desired value / weight', '期望市值／比例') }}</th>
-              <th scope="col">{{ t('Trade', '調整股數') }}</th>
-              <th scope="col"><span class="sr-only">{{ t('Remove', '移除') }}</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of view().rows; track row.holding.symbol) {
+    <div class="results-column">
+      <section class="table-card" [attr.aria-label]="t('Share adjustments', '股數調整')">
+        <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="t('Holdings table', '持股明細表')">
+          <table [attr.aria-label]="t('Portfolio rebalancing', '投資組合再平衡')">
+            <thead>
               <tr>
-                <td>
-                  <strong>{{ row.holding.symbol }}</strong>
-                  @if (row.holding.quote; as q) {
-                    <small>{{ q.currency }} {{ format(q.price, 4) }}</small>
-                    @if (row.rate !== null) {
-                      <small>{{ t('FX', '匯率') }} {{ q.currency }}/{{ base() }} {{ format(row.rate, 4) }}</small>
+                <th scope="col">{{ t('Symbol / price', '標的／即時價格') }}</th>
+                <th scope="col">{{ t('Shares held', '現有股數') }}</th>
+                <th scope="col">{{ t('Current value / weight', '即時市值／比例') }}</th>
+                <th scope="col">{{ t('Desired value / weight', '期望市值／比例') }}</th>
+                <th scope="col">{{ t('Trade', '調整股數') }}</th>
+                <th scope="col"><span class="sr-only">{{ t('Remove', '移除') }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of view().rows; track row.holding.symbol) {
+                <tr>
+                  <td>
+                    <strong>{{ row.holding.symbol }}</strong>
+                    @if (row.holding.quote; as q) {
+                      <small>{{ q.currency }} {{ format(q.price, 4) }}</small>
+                      @if (row.rate !== null) {
+                        <small>{{ t('FX', '匯率') }} {{ q.currency }}/{{ base() }} {{ format(row.rate, 4) }}</small>
+                      } @else {
+                        <small>{{ t('FX unavailable', '暫無匯率') }}</small>
+                      }
                     } @else {
-                      <small>{{ t('FX unavailable', '暫無匯率') }}</small>
+                      <small>{{ refreshing() ? t('Loading quote…', '報價更新中…') : t('Quote unavailable', '暫無報價') }}</small>
                     }
-                  } @else {
-                    <small>{{ refreshing() ? t('Loading quote…', '報價更新中…') : t('Quote unavailable', '暫無報價') }}</small>
+                  </td>
+                  <td>
+                    <input #quantity type="number" min="0" step="any" placeholder="0" [value]="row.holding.quantity"
+                      (input)="update(row.holding.symbol, 'quantity', quantity.value)"
+                      [attr.aria-label]="row.holding.symbol + t(' shares held', ' 現有股數')">
+                  </td>
+                  <td>
+                    <strong>{{ money(row.value) }}</strong>
+                    <small>{{ row.weight === null ? '—' : format(row.weight) + '%' }}</small>
+                  </td>
+                  <td>
+                    <strong>{{ money(row.desired) }}</strong>
+                    <label class="weight-input">
+                      <input #weight type="number" min="0" max="100" step="any" placeholder="0" [value]="row.holding.weight"
+                        (input)="update(row.holding.symbol, 'weight', weight.value)"
+                        [attr.aria-label]="row.holding.symbol + t(' desired weight', ' 期望比例')">
+                      <span>%</span>
+                    </label>
+                  </td>
+                  <td>
+                    <span class="trade" [class.buy]="row.shares !== null && row.shares > 0"
+                      [class.sell]="row.shares !== null && row.shares < 0">{{ trade(row.shares) }}</span>
+                  </td>
+                  <td class="remove-cell">
+                    <button class="row-remove" type="button" (click)="remove(row.holding.symbol)"
+                      [attr.aria-label]="t('Remove ', '移除 ') + row.holding.symbol">×</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr class="empty-row">
+                  <td>{{ t('No holdings yet', '尚未加入標的') }}</td><td>—</td><td>—</td><td>—</td><td>—</td><td></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (view().error) { <p class="error" role="status">{{ view().error }}</p> }
+      </section>
+      <section class="allocation-card" [attr.aria-label]="t('Portfolio allocation', '組合市值與比例')">
+        @for (chart of view().charts; track $index; let before = $first) {
+          <figure>
+            <figcaption>{{ chart.label }}<strong>{{ money(chart.total) }}</strong></figcaption>
+            @if (chart.slices.length) {
+              <svg viewBox="-51 -51 102 102" class="pie" aria-hidden="true">
+                @for (slice of chart.slices; track $index) {
+                  @if (slice.percent > 0) {
+                    <g [attr.fill]="slice.color">
+                      <title>{{ view().rows[$index].holding.symbol }} · {{ format(slice.percent) }}%</title>
+                      @if (slice.path) {
+                        <path [attr.d]="slice.path" />
+                      } @else {
+                        <circle r="50" />
+                      }
+                    </g>
                   }
-                </td>
-                <td>
-                  <input #quantity type="number" min="0" step="any" placeholder="0" [value]="row.holding.quantity"
-                    (input)="update(row.holding.symbol, 'quantity', quantity.value)"
-                    [attr.aria-label]="row.holding.symbol + t(' shares held', ' 現有股數')">
-                </td>
-                <td>
-                  <strong>{{ money(row.value) }}</strong>
-                  <small>{{ row.weight === null ? '—' : format(row.weight) + '%' }}</small>
-                </td>
-                <td>
-                  <strong>{{ money(row.desired) }}</strong>
-                  <label class="weight-input">
-                    <input #weight type="number" min="0" max="100" step="any" placeholder="0" [value]="row.holding.weight"
-                      (input)="update(row.holding.symbol, 'weight', weight.value)"
-                      [attr.aria-label]="row.holding.symbol + t(' desired weight', ' 期望比例')">
-                    <span>%</span>
-                  </label>
-                </td>
-                <td>
-                  <span class="trade" [class.buy]="row.shares !== null && row.shares > 0"
-                    [class.sell]="row.shares !== null && row.shares < 0">{{ trade(row.shares) }}</span>
-                </td>
-                <td class="remove-cell">
-                  <button class="row-remove" type="button" (click)="remove(row.holding.symbol)"
-                    [attr.aria-label]="t('Remove ', '移除 ') + row.holding.symbol">×</button>
-                </td>
-              </tr>
-            } @empty {
-              <tr class="empty-row">
-                <td>{{ t('No holdings yet', '尚未加入標的') }}</td><td>—</td><td>—</td><td>—</td><td>—</td><td></td>
-              </tr>
+                }
+              </svg>
+              <ul class="legend">
+                @for (slice of chart.slices; track $index) {
+                  <li>
+                    <i [style.background]="slice.color" aria-hidden="true"></i>
+                    <span>{{ view().rows[$index].holding.symbol }}</span>
+                    <b>{{ format(slice.percent) }}%</b>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <div class="empty-pie">
+                @if (!holdings().length) { {{ t('No holdings', '尚無持股') }} }
+                @else if (chart.total === null) { {{ t('Unavailable', '暫無資料') }} }
+                @else if (before || chart.total === 0) { {{ t('No value', '市值為零') }} }
+                @else { {{ t('Set weights to 100%', '期望比例須合計 100%') }} }
+              </div>
             }
-          </tbody>
-        </table>
-      </div>
-      @if (view().error) { <p class="error" role="status">{{ view().error }}</p> }
-    </section>
+          </figure>
+        }
+      </section>
+    </div>
   }
 </main>
