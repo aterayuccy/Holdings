@@ -1,6 +1,6 @@
-# Share Balance
+# Holdings
 
-[Live app](https://sharebalance.alwaysdata.net/) · [GitHub repository](https://github.com/aterayuccy/ShareBalance)
+[Live app](https://holdings.alwaysdata.net/) · [GitHub repository](https://github.com/aterayuccy/Holdings)
 
 Calculate how many shares to buy or sell to reach your desired allocation. Add stocks, enter the shares you hold and give each stock a desired weight. Weights must add up to 100%. Choose Deposit or Withdraw and enter a positive amount. Use zero to rebalance existing holdings. The charts below the table compare each holding’s share of the total value before and after rebalancing.
 
@@ -14,7 +14,7 @@ Open **Portfolio management** at `/portfolio` from the avatar menu. Select a por
 
 The sign-in form creates an account for a new username and verifies the password for a returning user. Passwords use at least 12 letters and digits combined, including at least one of each. Account management supports changing the username or password and deleting the account with its saved portfolios.
 
-The calculator and portfolio list link to a bilingual [user guide](https://sharebalance.alwaysdata.net/guide). The Angular interface defaults to English and light mode. The top-right menu offers Traditional Chinese and a dark theme. These preferences are saved in the browser.
+The calculator and portfolio list link to a bilingual [user guide](https://holdings.alwaysdata.net/guide). The Angular interface defaults to English and light mode. The top-right menu offers Traditional Chinese and a dark theme. These preferences are saved in the browser.
 
 ## Java backend
 
@@ -22,7 +22,9 @@ Java 21 and Spring Boot serve Angular, quotes and saved accounts on the same ori
 
 ## Local development
 
-Run `docker compose up --build`, then open [Share Balance on localhost](http://localhost:1010). Compose creates a development database in the `sqlite-data` volume on the first run.
+For a new installation, run `docker compose up --build`, then open [Holdings on localhost](http://localhost:1010). Compose creates a development database in the `sqlite-data` volume on the first run.
+
+If you used Compose before renaming the folder, keep the previous project name to reuse the same SQLite volume. For the old default, run `docker compose -p sharebalance up --build`. If you chose a custom project name, continue using it.
 
 On Windows with Java 21 and Node.js 22.13+ or 24, run the following from the project root:
 
@@ -47,14 +49,14 @@ The build creates `server/target/demo-0.0.1-SNAPSHOT.jar` with Angular bundled i
 
 ## Deploy Java on the existing alwaysdata site
 
-1. Stage the tested JAR in a separate private release directory. Record the currently deployed JAR and the site's `SHAREBALANCE_DATA_DIR`. This installation uses `/home/sharebalance/.sharebalance-data`.
+1. Stage the tested JAR in a separate private release directory. Record the currently deployed JAR and the site's `SHAREBALANCE_DATA_DIR`. Use `/home/<account>/.sharebalance-data` with the current alwaysdata account name. After an account rename, verify the JAR path and the location of the existing `accounts.sqlite` file before restarting.
 2. Use `python3 alwaysdata/backup_sqlite.py /path/to/accounts.sqlite /private/backup/directory` to create and verify a consistent backup. Rehearse on a separate copy of that file named `accounts.sqlite`. Check Java readiness and the saved account and portfolio counts before cutover.
 3. Briefly stop site writes, take the final backup and keep it private. Change the original site's type to **User Program**. Set `JAVA_VERSION=21`, `SHAREBALANCE_DATA_DIR` to the existing private directory, `SHAREBALANCE_ALLOW_CREATE=false` and `SERVER_SERVLET_SESSION_COOKIE_SECURE=true`. Launch the staged JAR using the host's assigned port:
 
    ```sh
-   java -Xms24m -Xmx96m -Xss512k -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -jar /path/to/sharebalance.jar --server.address=:: --server.port=$PORT
+   java -Xms24m -Xmx96m -Xss512k -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -jar /path/to/holdings.jar --server.address=:: --server.port=$PORT
    ```
 
 4. Check `/api/ready` for HTTP 200, sign in again and verify an existing portfolio, plus a save/reload on a test account. For rollback, select the previous Java release and keep the same SQLite file so writes made since deployment are retained. Use a backup for recovery only after reconciling any subsequent writes. [alwaysdata Java guide](https://help.alwaysdata.com/en/docs/web-hosting/languages/java/configuration/)
 
-The separately maintained MongoDB implementation is available on the [Java/MongoDB branch](https://github.com/aterayuccy/ShareBalance/tree/codex/java-mongodb).
+The separately maintained MongoDB implementation is available on the [Java/MongoDB branch](https://github.com/aterayuccy/Holdings/tree/codex/java-mongodb).

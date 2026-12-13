@@ -19,7 +19,7 @@ public class SqliteStore {
     public record Account(long id, String username, String passwordHash, long version) {}
 
     public static final class Unavailable extends RuntimeException {
-        private Unavailable(Exception cause) { super("Share Balance SQLite database unavailable", cause); }
+        private Unavailable(Exception cause) { super("Holdings SQLite database unavailable", cause); }
     }
 
     @FunctionalInterface
@@ -95,7 +95,7 @@ public class SqliteStore {
                 result.next();
                 version = result.getInt(1);
             }
-            if (version != 0 && version != 1) throw new SQLException("Unknown Share Balance schema version");
+            if (version != 0 && version != 1) throw new SQLException("Unknown Holdings schema version");
             if (allowCreate && version == 0) {
                 sql.execute("""
                         CREATE TABLE IF NOT EXISTS accounts (

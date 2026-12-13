@@ -1,6 +1,6 @@
 # Move existing accounts and portfolios to MongoDB
 
-The importer reads both Share Balance SQLite formats. It preserves usernames, password hashes, account and portfolio IDs, optional names, timestamps and draft contents. It also preserves each user's original single-portfolio slot and the SQLite sequence values, including IDs issued to records that were later deleted.
+The importer reads both legacy and current Holdings SQLite formats. It preserves usernames, password hashes, account and portfolio IDs, optional names, timestamps and draft contents. It also preserves each user's original single-portfolio slot and the SQLite sequence values, including IDs issued to records that were later deleted.
 
 1. Prepare a dedicated empty database on a MongoDB replica set. Set `MONGODB_URI` in your private environment to a connection string that includes the database name. Give the migration user `readWrite` on this database. In a Python 3 virtual environment, install the driver with `python3 -m pip install "pymongo>=4.10,<5"`.
 2. Stop writes to the SQLite-backed site and use SQLite's backup facility to take a consistent copy of `accounts.sqlite`. The default alwaysdata source directory is `~/.sharebalance-data`. Keep this backup outside the repository and web root. Keep normal application writes paused through verification.

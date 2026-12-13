@@ -8,7 +8,7 @@ type Mode = 'login' | 'account' | 'rename' | 'password' | 'delete';
 type Lang = 'en' | 'zh';
 const copy = {
   en: {
-    brand: 'Share Balance', menu: 'Open menu', accountMenu: 'Account menu', manage: 'Account management',
+    menu: 'Open menu', accountMenu: 'Account menu', manage: 'Account management',
     language: 'Language', theme: 'Theme', light: 'Light', dark: 'Dark', portfolios: 'Portfolio management',
     guide: 'User guide', signInHint: 'A new username creates an account automatically.',
     loading: 'Loading…', signInRequired: 'Sign in to see your saved portfolios.',
@@ -27,7 +27,7 @@ const copy = {
     server_error: 'The account service could not complete the request. Please try again.'
   },
   zh: {
-    brand: '股數平衡器', menu: '開啟選單', accountMenu: '帳號選單', manage: '帳號管理',
+    menu: '開啟選單', accountMenu: '帳號選單', manage: '帳號管理',
     language: '語系', theme: '色系', light: '淺色', dark: '深色', portfolios: '投資組合管理',
     guide: '使用說明', signInHint: '輸入新的使用者名稱，系統會自動註冊並登入。',
     loading: '載入中…', signInRequired: '登入後即可查看已儲存的投資組合。',

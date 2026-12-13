@@ -1,4 +1,4 @@
-"""Import the private Share Balance SQLite database into a dedicated MongoDB database."""
+"""Import the private Holdings SQLite database into a dedicated MongoDB database."""
 import argparse
 from contextlib import closing
 import json
