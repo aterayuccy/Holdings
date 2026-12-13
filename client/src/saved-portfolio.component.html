@@ -1,6 +1,5 @@
 @let pencil = 'M4 16.5 16.5 4a2.47 2.47 0 0 1 3.5 3.5L7.5 20 3 21zM14.5 6l3.5 3.5';
 @let disk = 'M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 0v6h9V3M7 21v-8h10v8';
-@let saveAction = t('Save portfolio', '儲存組合');
 @if (managing) {
   <section class="manager">
     @if (!listed() && busy()) {
@@ -31,13 +30,6 @@
                   [disabled]="busy()" (click)="openPrompt({kind: 'name', item})">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="pencil"/></svg>
               </button>
-              @if (active) {
-                <button type="button" class="primary" [attr.aria-label]="saveAction"
-                    [title]="t('Save changes to this portfolio', '儲存並更新原組合')"
-                    [disabled]="busy() || !dirty()" (click)="save(item.id)">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="disk"/></svg>
-                </button>
-              }
               <button type="button" class="danger" [title]="t('Delete portfolio', '刪除組合')"
                   [attr.aria-label]="t('Delete portfolio', '刪除組合') + ' · ' + title"
                   [disabled]="busy()" (click)="openPrompt({kind: 'delete', item})">
@@ -53,12 +45,6 @@
           </div>
         }
       </div>
-      @if (portfolios().length) {
-        <button type="button" class="new" [title]="t('New portfolio', '新增組合')" [attr.aria-label]="t('New portfolio', '新增組合')"
-            [disabled]="busy()" (click)="requestSwitch(null)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-        </button>
-      }
     }
     @if (success(); as status) {
       <p class="success" role="status">{{ messageText(status) }}</p>
@@ -70,7 +56,7 @@
     }
   </section>
 } @else {
-  <section class="editor" [attr.aria-label]="t('Current portfolio', '目前組合')">
+  <section class="workspace-card editor" [attr.aria-label]="t('Current portfolio', '目前組合')">
     <div class="title">
       <h2 #heading tabindex="-1">{{ currentLabel() }}</h2>
       @if (dirty()) {
@@ -79,27 +65,36 @@
         <span class="success" role="status">{{ messageText(status) }}</span>
       }
     </div>
-    @if (current()) {
-      <a href="/portfolio" (click)="manage.emit($event)">
-        {{ dirty() ? t('Go to portfolio management to save', '前往投資組合管理儲存變更') : t('Portfolio management', '投資組合管理') }}
-      </a>
-    } @else {
-      <div class="actions">
-        @let nameAction = t('Name portfolio', '命名組合');
-        <button type="button" [title]="nameAction" [attr.aria-label]="nameAction"
-            [disabled]="busy()" (click)="openPrompt({kind: 'name', item: null})">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="pencil"/></svg>
+    @let saved = current() ?? null;
+    @let nameAction = saved ? t('Rename portfolio', '重新命名') : t('Name portfolio', '命名組合');
+    @let saveAction = t('Save portfolio', '儲存組合');
+    <div class="actions">
+      <button type="button" [title]="nameAction" [attr.aria-label]="nameAction"
+          [disabled]="busy()" (click)="openPrompt({kind: 'name', item: saved})">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="pencil"/></svg>
+      </button>
+      <button type="button" class="primary" [attr.aria-label]="saveAction"
+          [title]="saved ? t('Save changes to this portfolio', '儲存並更新原組合') : saveAction"
+          [disabled]="busy() || (saved !== null && !dirty())" (click)="save()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="disk"/></svg>
+      </button>
+      @if (saved) {
+        <button type="button" class="danger" [attr.aria-label]="t('Delete portfolio', '刪除組合')"
+            [title]="t('Delete portfolio', '刪除組合')" [disabled]="busy()" (click)="openPrompt({kind: 'delete', item: saved})">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg>
         </button>
-        <button type="button" class="primary" [attr.aria-label]="saveAction" [title]="saveAction"
-            [disabled]="busy()" (click)="save(null)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="disk"/></svg>
-        </button>
-      </div>
-    }
+      }
+    </div>
     @if (!prompt() && !success() && message(); as status) {
       <p class="notice" role="alert">{{ messageText(status) }}</p>
     }
   </section>
+  @if (current()) {
+    <button type="button" class="new" [title]="t('New portfolio', '新增組合')" [attr.aria-label]="t('New portfolio', '新增組合')"
+        [disabled]="busy()" (click)="requestSwitch(null)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+    </button>
+  }
 }
 
 <dialog #modal aria-labelledby="portfolio-dialog-title" (cancel)="cancelPrompt($event)">

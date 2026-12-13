@@ -2,11 +2,15 @@
 
 [Live app](https://sharebalance.alwaysdata.net/) · [GitHub repository](https://github.com/aterayuccy/ShareBalance)
 
-Calculate how many shares to buy or sell to reach your desired allocation. Add stocks, enter the shares you hold and give each stock a desired weight. Weights must add up to 100%. Choose Deposit or Withdraw and enter a nonnegative amount. Use zero to rebalance existing holdings. The charts below the table compare each holding’s share of the total value before and after rebalancing.
+Calculate how many shares to buy or sell to reach your desired allocation. Add stocks, enter the shares you hold and give each stock a desired weight. Weights must add up to 100%. Choose Deposit or Withdraw and enter a positive amount. Use zero to rebalance existing holdings. The charts below the table compare each holding’s share of the total value before and after rebalancing.
 
-Choose TWD or USD to value the portfolio. Each row shows the stock price in its quoted currency and the exchange rate into the selected currency. Refresh prices and exchange rates together. Trade estimates allow fractional shares and exclude fees and taxes.
+Choose TWD or USD to value the portfolio. Each row shows the stock price in its quoted currency and the exchange rate into the selected currency. Select the circular arrows beside Currency to refresh prices and exchange rates together. Trade estimates allow fractional shares and exclude fees and taxes.
 
-Guests can use the full calculator. Sign in to save multiple portfolios, including unfinished drafts, and load them on another device. Each portfolio can mix stocks and ETFs across supported markets and stores its own holdings, desired weights, currency and cash flow. Open **Portfolio management** from the avatar menu at `/portfolio`. Select a portfolio to open it in the calculator at `/` and refresh its quotes. Use the pencil and disk on the calculator to name and save a new portfolio. Unnamed portfolios use the local date and time of their last save. In **Portfolio management**, the current portfolio appears first. Select its disk to save edits in place. Use the pencil or **×** on any row to rename or delete that portfolio, including an unnamed one. Deletion requires confirmation. Select **+** to start a new portfolio.
+Guests can use the full calculator. Sign in to save multiple portfolios, including unfinished drafts, and load them on another device. Each portfolio can mix stocks and ETFs across supported markets and stores its own holdings, desired weights, currency and cash flow.
+
+On the calculator, use the pencil to name or rename a portfolio and the disk to save it. Later saves update the same portfolio. Unnamed portfolios use the local date and time of their last save. Select the circled **+** below a saved portfolio to start another one. Select **×** and confirm to delete the current portfolio and return to a blank one.
+
+Open **Portfolio management** at `/portfolio` from the avatar menu. Select a portfolio to open it in the calculator at `/` and refresh its quotes. Use the pencil on any row to rename that portfolio or **×** to delete it after confirmation. You can also delete unnamed portfolios.
 
 The sign-in form creates an account for a new username and verifies the password for a returning user. Passwords use at least 12 letters and digits combined, including at least one of each. Account management supports changing the username or password and deleting the account with its saved portfolios.
 

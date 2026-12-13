@@ -9,16 +9,8 @@
   width: min(1500px, 94%);
   margin: clamp(20px, 3vw, 44px) auto;
 }
-.settings-card, .portfolio-card, .table-card, .allocation-card {
-  min-width: 0;
-  padding: clamp(14px, 1.6vw, 24px);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  box-shadow: var(--shadow);
-}
 .settings-column, .results-column { display: grid; gap: clamp(14px, 1.65vw, 26px); min-width: 0; }
-.settings-card { display: grid; gap: 16px; container-type: inline-size; }
+.settings-card { display: grid; gap: 16px; }
 input, select, button {
   min-width: 0;
   color: var(--text);
@@ -45,16 +37,29 @@ button:disabled { opacity: .65; }
 }
 .control-row label { display: grid; gap: 6px; min-width: 0; }
 .control-row label > span { color: var(--muted); font-size: .84rem; }
-.refresh-button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: .4rem;
-  padding: .4rem;
-  color: var(--accent);
-  font-size: .88rem;
+.quote-row { grid-template-columns: minmax(0, 1fr) auto; }
+.refresh-control { position: relative; }
+.refresh-button { display: grid; place-items: center; width: 44px; padding: 0; color: var(--accent); }
+.refresh-button svg { width: 21px; height: 21px; }
+.refresh-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  width: max-content;
+  max-width: 230px;
+  padding: 7px 10px;
+  color: var(--surface);
+  background: var(--text);
+  border-radius: 8px;
+  font-size: .82rem;
+  pointer-events: none;
+  visibility: hidden;
 }
-.refresh-button svg { width: 17px; flex: none; }
+.refresh-control:hover .refresh-tip, .refresh-button:focus-visible + .refresh-tip { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .refresh-button[aria-busy="true"] svg { animation: refresh 1s linear infinite; }
+}
+@keyframes refresh { to { transform: rotate(360deg); } }
 td, .allocation-card { font-variant-numeric: tabular-nums; }
 .allocation-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 figure {
@@ -69,7 +74,7 @@ figure {
 figure + figure { border-inline-start: 1px solid var(--border); }
 figcaption { color: var(--muted); font-size: .88rem; text-align: center; overflow-wrap: anywhere; max-width: 100%; }
 figcaption strong { display: block; margin-top: 3px; font-size: clamp(1.1rem, 1.65vw, 1.5rem); color: var(--text); }
-.pie, .empty-pie { display: block; width: min(80%, 158px); aspect-ratio: 1; }
+.pie, .empty-pie { display: block; width: min(92%, 188px); aspect-ratio: 1; }
 .pie path { stroke: var(--surface); stroke-width: 1; stroke-linejoin: round; }
 .pie g:hover { filter: brightness(1.1); }
 .empty-pie {
@@ -82,7 +87,7 @@ figcaption strong { display: block; margin-top: 3px; font-size: clamp(1.1rem, 1.
   text-align: center;
   font-size: .83rem;
   padding: 10px;
-  width: min(100%, 124px);
+  width: min(100%, 148px);
 }
 .legend { list-style: none; margin: 0; padding: 0; width: min(100%, 250px); font-size: .87rem; }
 .legend li { display: grid; align-items: center; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding: 4px 0; }
@@ -111,10 +116,6 @@ td input { width: clamp(60px, 6vw, 86px); min-height: 36px; padding: .4rem; }
 .row-remove:hover:enabled { color: var(--danger); border-color: var(--danger); }
 .empty-row { color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@container (max-width: 332px) {
-  .refresh-button svg { display: none; }
-  .refresh-button { font-size: .82rem; padding-inline: 3px; }
-}
 @media (max-width: 980px) {
   .workspace-layout { grid-template-columns: minmax(0, 1fr); }
 }
@@ -124,7 +125,6 @@ td input { width: clamp(60px, 6vw, 86px); min-height: 36px; padding: .4rem; }
   figcaption, .legend, .empty-pie { font-size: .78rem; }
   .legend li { gap: 4px; }
   .legend i { width: 8px; height: 8px; }
-  .pie, .empty-pie { width: min(100%, 122px); }
+  .pie, .empty-pie { width: min(100%, 144px); }
   .workspace-layout { width: calc(100% - 24px); margin: 16px auto; }
-  .settings-card, .portfolio-card, .table-card, .allocation-card { padding: 12px; border-radius: 15px; }
 }

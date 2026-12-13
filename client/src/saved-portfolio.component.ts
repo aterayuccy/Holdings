@@ -51,7 +51,6 @@ export class SavedPortfolioComponent implements OnChanges, OnDestroy {
   @Input({required: true}) lang!: 'en' | 'zh'
   @Input({required: true}) set draft(value: PortfolioDraft) { this.editing.set(value) }
   @Input() managing = false
-  @Output() manage = new EventEmitter<MouseEvent>()
   @Output() home = new EventEmitter<void>()
   @Output() loaded = new EventEmitter<PortfolioDraft>()
   @ViewChild('modal', {static: true}) private modal!: ElementRef<HTMLDialogElement>
@@ -193,8 +192,8 @@ export class SavedPortfolioComponent implements OnChanges, OnDestroy {
     this.baseline.set(draftKey(draft))
     this.message.set('saved')
   }
-  save(id: number | null) {
-    if (id !== this.activeId() || (id !== null && !this.dirty())) return
+  save() {
+    if (this.current() && !this.dirty()) return
     return this.run(generation => this.writeDraft(generation))
   }
 

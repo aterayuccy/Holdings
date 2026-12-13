@@ -11,7 +11,7 @@
         <div>
           <dt>{{ t('Set the currency and cash flow', '選擇幣種與金額') }}</dt>
           <dd>
-            {{ t('Choose Deposit or Withdraw, then enter the amount without a minus sign. Select TWD or USD for all portfolio values and cash flows. Use 0 to rebalance existing holdings.', '先選「投入」或「提取」，再輸入金額，不用加負號。選擇台幣（TWD）或美元（USD）作為市值與金額的計價幣種。只調整現有持股時填 0。') }}
+            {{ t('Choose Deposit or Withdraw and enter a positive amount. Use 0 to rebalance existing holdings. Select TWD or USD for the portfolio value and cash amount.', '先選「投入」或「提取」，金額請填正數。只調整現有持股時填 0。計價幣種可選台幣（TWD）或美元（USD）。') }}
             <p class="example">{{ t('To withdraw US$500, select Withdraw, enter 500 and choose USD.', '例如要提取 500 美元，選「提取」、輸入 500，再選 USD。') }}</p>
           </dd>
         </div>
@@ -23,7 +23,7 @@
           <dt>{{ t('Read the trade column', '查看調整股數') }}</dt>
           <dd>
             {{ t('The Trade column shows how many shares to buy or sell, rounded to at most two decimal places. Estimates exclude trading fees and taxes.', '「調整股數」會自動顯示各檔需增加或減少的股數，最多顯示至小數點後兩位。試算未計入手續費與交易稅。') }}
-            <p>{{ t('Select “Refresh prices & FX” to recalculate with updated quotes.', '按「更新股價與匯率」即可用最新取得的報價重新試算。') }}</p>
+            <p>{{ t('Select the circular arrows beside Currency to recalculate with updated quotes. Hover over the icon to see “Refresh prices and exchange rates”.', '按計價幣種旁的循環箭頭圖示，即可更新報價並重新試算。滑鼠移到圖示上會顯示「更新股價與匯率」。') }}</p>
           </dd>
         </div>
         <div>
@@ -46,11 +46,11 @@
         </div>
         <div>
           <dt>{{ t('Edit a saved portfolio', '編輯已儲存的組合') }}</dt>
-          <dd>{{ t('Go to Portfolio management. The portfolio you are editing appears first. Select its disk to save changes in place. Use the pencil to rename any portfolio, × to delete it after confirmation, or ＋ to start a new portfolio. Unnamed portfolios can also be deleted.', '前往「投資組合管理」，正在編輯的組合會排在第一筆。按磁碟片可儲存變更並更新原組合。按鉛筆可重新命名，按「×」確認後即可刪除，未命名的組合也能刪除。按「＋」可建立新組合。') }}</dd>
+          <dd>{{ t('On the calculator, select the pencil to rename the portfolio or the disk to save changes in place. Select × and confirm to delete it and return to a blank portfolio. To start another portfolio, select the circled ＋ below the portfolio panel.', '在首頁按鉛筆可重新命名，按磁碟片可儲存變更並更新原組合。按「×」並確認刪除後，首頁會切換到空白的新組合。想另外建立組合時，按組合框下方的圓形「＋」即可。') }}</dd>
         </div>
         <div>
-          <dt>{{ t('Open a saved portfolio', '開啟已儲存的組合') }}</dt>
-          <dd>{{ t('Select your avatar in the top-right corner, then “Portfolio management”. Choose a portfolio to open its holdings in the calculator.', '點選右上角頭像，再選「投資組合管理」查看全部組合。點選其中一個組合，即可回到首頁查看與編輯持股。') }}</dd>
+          <dt>{{ t('Open and manage portfolios', '開啟與管理組合') }}</dt>
+          <dd>{{ t('Select your avatar in the top-right corner, then “Portfolio management”. Select a portfolio to open it in the calculator. Use the pencil to rename it or × to delete it after confirmation. You can also delete unnamed portfolios.', '點選右上角頭像，再選「投資組合管理」。點選組合可回到首頁編輯持股。清單中的鉛筆可重新命名，按「×」確認後即可刪除，未命名的組合也能刪除。') }}</dd>
         </div>
       </dl>
     </section>

@@ -2,7 +2,7 @@
   <section [class.settings-column]="!managing"
       [attr.aria-label]="managing ? t('Portfolio management', '投資組合管理') : t('Portfolio settings', '組合設定')">
     @if (!managing) {
-      <div class="settings-card">
+      <div class="workspace-card settings-card">
         <form class="search" (submit)="add($event)">
           <input #ticker [value]="symbol()" (input)="symbol.set(ticker.value)" spellcheck="false" autocomplete="off"
             [placeholder]="t('Enter a stock symbol', '請輸入標的')" [attr.aria-label]="t('Stock symbol', '搜尋標的')">
@@ -20,10 +20,11 @@
           </label>
           <label>
             <span>{{ t('Amount', '金額') }}</span>
-            <input #cashInput type="number" min="0" step="any" inputmode="decimal" [value]="amount()" (input)="setAmount(cashInput)">
+            <input #cashInput type="number" min="0" step="any" inputmode="decimal" [value]="amount()"
+                (beforeinput)="preventNegative($event)" (input)="setAmount(cashInput)">
           </label>
         </div>
-        <div class="control-row">
+        <div class="control-row quote-row">
           <label>
             <span>{{ t('Currency', '計價幣種') }}</span>
             <select #currency [value]="base()" (change)="selectCurrency(currency.value)">
@@ -31,14 +32,16 @@
               <option value="USD">{{ t('USD', 'USD 美元') }}</option>
             </select>
           </label>
-          <button class="refresh-button" type="button" (click)="refresh()" [disabled]="refreshing() || !holdings().length"
-              [attr.aria-label]="t('Refresh prices and exchange rates', '更新股價與匯率')"
-              [title]="t('Refresh prices and exchange rates', '更新股價與匯率')">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-14-4M4 13a8 8 0 0 0 14 4"/>
-            </svg>
-            {{ refreshing() ? t('Refreshing…', '更新中…') : t('Refresh prices & FX', '更新股價與匯率') }}
-          </button>
+          @let refreshLabel = refreshing() ? t('Refreshing…', '更新中…') : t('Refresh prices and exchange rates', '更新股價與匯率');
+          <div class="refresh-control">
+            <button class="refresh-button" type="button" (click)="refresh()" [disabled]="refreshing() || !holdings().length"
+                [attr.aria-label]="refreshLabel" [attr.aria-busy]="refreshing()">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-14-4M4 13a8 8 0 0 0 14 4"/>
+              </svg>
+            </button>
+            <span class="refresh-tip" aria-hidden="true">{{ refreshLabel }}</span>
+          </div>
         </div>
         @if (notice(); as message) {
           <p class="error" role="status">{{ message[language()] }}</p>
@@ -46,14 +49,14 @@
       </div>
     }
     @if (ownerId(); as id) {
-      <app-saved-portfolio [class.portfolio-card]="!managing" [accountId]="id" [lang]="language()" [draft]="draft()" [managing]="managing"
-          (loaded)="restore($event)" (manage)="manage.emit($event)" (home)="home.emit()" />
+      <app-saved-portfolio [accountId]="id" [lang]="language()" [draft]="draft()" [managing]="managing"
+          (loaded)="restore($event)" (home)="home.emit()" />
     }
   </section>
 
   @if (!managing) {
     <div class="results-column">
-      <section class="table-card" [attr.aria-label]="t('Share adjustments', '股數調整')">
+      <section class="workspace-card table-card" [attr.aria-label]="t('Share adjustments', '股數調整')">
         <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="t('Holdings table', '持股明細表')">
           <table [attr.aria-label]="t('Portfolio rebalancing', '投資組合再平衡')">
             <thead>
@@ -119,7 +122,7 @@
         </div>
         @if (view().error) { <p class="error" role="status">{{ view().error }}</p> }
       </section>
-      <section class="allocation-card" [attr.aria-label]="t('Portfolio allocation', '組合市值與比例')">
+      <section class="workspace-card allocation-card" [attr.aria-label]="t('Portfolio allocation', '組合市值與比例')">
         @for (chart of view().charts; track $index; let before = $first) {
           <figure>
             <figcaption>{{ chart.label }}<strong>{{ money(chart.total) }}</strong></figcaption>
