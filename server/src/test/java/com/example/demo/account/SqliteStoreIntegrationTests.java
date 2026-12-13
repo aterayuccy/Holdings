@@ -60,6 +60,22 @@ class SqliteStoreIntegrationTests {
     }
 
     @Test
+    void accountPasswordBudgetIsSharedAcrossClientsAndResetsIndependently() {
+        var first = new AccountAttempts(store);
+        var second = new AccountAttempts(store);
+        for (int i = 0; i < 5; i++) {
+            first.reservePasswordCheck(17);
+            second.reservePasswordCheck(17);
+        }
+        assertEquals(429, assertThrows(ApiFailure.class, () -> first.reservePasswordCheck(17)).status());
+        second.reservePasswordCheck(18);
+        second.clearPasswordChecks(18);
+        assertEquals(429, assertThrows(ApiFailure.class, () -> second.reservePasswordCheck(17)).status());
+        first.clearPasswordChecks(17);
+        second.reservePasswordCheck(17);
+    }
+
+    @Test
     void failedPortfolioWriteRollsBackAllChanges() throws Exception {
         var account = store.createAccount("Transaction", "test-hash");
         assertThrows(ApiFailure.class, () -> store.writePortfolio(account, conn -> {
@@ -124,13 +140,17 @@ class SqliteStoreIntegrationTests {
             assertEquals(Map.of("ok", true), first.get(30, TimeUnit.SECONDS));
             assertEquals(Map.of("ok", true), second.get(30, TimeUnit.SECONDS));
         }
-        assertEquals(1, mapper.valueToTree(portfolios.get(account.id(), "portfolios", null)).get("portfolios").size());
-        assertEquals(draft, mapper.valueToTree(portfolios.get(account.id(), "portfolio", null)).get("portfolio"));
+        assertEquals(1, mapper.valueToTree(portfolios.get(account, "portfolios", null)).get("portfolios").size());
+        assertEquals(draft, mapper.valueToTree(portfolios.get(account, "portfolio", null)).get("portfolio"));
 
         var changed = store.changePassword(account, "new-hash");
         assertEquals(account.version() + 1, changed.version());
         assertEquals(401, assertThrows(ApiFailure.class, () -> store.changePassword(account, "stale-hash")).status());
         assertEquals(401, assertThrows(ApiFailure.class, () -> portfolios.post(account, "portfolio-save", body)).status());
+        for (String action : new String[]{"portfolios", "portfolio", "portfolio-get"}) {
+            assertEquals(401, assertThrows(ApiFailure.class, () -> portfolios.get(account, action, "1")).status());
+        }
+        assertEquals(draft, mapper.valueToTree(portfolios.get(changed, "portfolio", null)).get("portfolio"));
         assertEquals(401, assertThrows(ApiFailure.class, () -> store.deleteAccount(account)).status());
         assertEquals(changed, store.findAccount(account.id()));
     }

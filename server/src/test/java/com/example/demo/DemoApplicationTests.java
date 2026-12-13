@@ -9,6 +9,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.hamcrest.Matchers.containsString;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -19,6 +22,27 @@ class DemoApplicationTests {
     @Test
     void publicApiWorksWithoutLogin() throws Exception {
         mvc.perform(get("/api/health")).andExpect(status().isOk());
+    }
+
+    @Test
+    void browserPolicyCoversPagesAndApiResponses() throws Exception {
+        for (String path : new String[]{"/guide", "/portfolio", "/api/health", "/api/account", "/unknown-page"}) {
+            mvc.perform(get(path))
+                    .andExpect(header().string("Content-Security-Policy", containsString("script-src 'self';")))
+                    .andExpect(header().string("Content-Security-Policy", containsString("frame-ancestors 'none'")))
+                    .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                    .andExpect(header().string("X-Frame-Options", "DENY"))
+                    .andExpect(header().string("Referrer-Policy", "no-referrer"));
+        }
+    }
+
+    @Test
+    void legacyStockEndpointsUseStablePublicErrorCodes() throws Exception {
+        for (String path : new String[]{"/api/stocks/quote/invalid!", "/api/stocks/invalid!"}) {
+            mvc.perform(get(path))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error").value("invalid_or_missing_symbol"));
+        }
     }
 
     @Test

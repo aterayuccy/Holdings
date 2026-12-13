@@ -24,9 +24,10 @@ public class StockController {
         try {
             return ResponseEntity.ok(yahooFinanceService.quote(symbol));
         } catch (IllegalArgumentException exception) {
-            return ResponseEntity.badRequest().body(Map.of("error", exception.getMessage()));
+            return ResponseEntity.badRequest().body(Map.of("error", "invalid_or_missing_symbol"));
         } catch (Exception exception) {
-            return ResponseEntity.internalServerError().body(Map.of("error", exception.getMessage()));
+            if (exception instanceof InterruptedException) Thread.currentThread().interrupt();
+            return ResponseEntity.status(502).body(Map.of("error", "market_data_unavailable"));
         }
     }
 
@@ -36,9 +37,10 @@ public class StockController {
         try {
             return ResponseEntity.ok(yahooFinanceService.research(symbol, periodYears));
         } catch (IllegalArgumentException exception) {
-            return ResponseEntity.badRequest().body(Map.of("error", exception.getMessage()));
+            return ResponseEntity.badRequest().body(Map.of("error", "invalid_or_missing_symbol"));
         } catch (Exception exception) {
-            return ResponseEntity.internalServerError().body(Map.of("error", exception.getMessage()));
+            if (exception instanceof InterruptedException) Thread.currentThread().interrupt();
+            return ResponseEntity.status(502).body(Map.of("error", "market_data_unavailable"));
         }
     }
 }

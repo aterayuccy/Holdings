@@ -1,58 +1,82 @@
 <main [attr.aria-label]="t('User guide', '使用說明')">
-  <article>
+  <article class="workspace-card">
     <p class="intro">{{ t('You can calculate share adjustments without signing in. Sign in to manage your portfolios.', '免登入即可使用股數調整計算，登入後可使用投資組合管理。') }}</p>
     <section>
       <h2>{{ t('Share adjustment calculator', '股數調整計算') }}</h2>
-      <dl>
-        <div>
-          <dt>{{ t('Add your holdings', '加入持股') }}</dt>
-          <dd>{{ t('Search for one stock or ETF at a time. You can combine symbols from different markets, such as 2330, AAPL and VOO. Enter the shares you own for each symbol, or 0 for a new position.', '逐一搜尋股票或 ETF 代號，例如 2330、AAPL、VOO。不同市場的標的可以放在同一組合。填入各檔現有股數，尚未持有的標的填 0。') }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('Set the currency and cash flow', '選擇幣種與金額') }}</dt>
-          <dd>
-            {{ t('Choose Deposit or Withdraw and enter a positive amount. Use 0 to rebalance existing holdings. Select TWD or USD for the portfolio value and cash amount.', '先選「投入」或「提取」，金額請填正數。只調整現有持股時填 0。計價幣種可選台幣（TWD）或美元（USD）。') }}
-            <p class="example">{{ t('To withdraw US$500, select Withdraw, enter 500 and choose USD.', '例如要提取 500 美元，選「提取」、輸入 500，再選 USD。') }}</p>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ t('Set desired weights', '設定期望比例') }}</dt>
-          <dd>{{ t('Enter the percentage you want each holding to represent after rebalancing. The total must be 100%. For a 60/40 split, enter 60 for one holding and 40 for the other.', '填入調整後各檔期望占比，合計須為 100%。例如兩檔標的要按六四比分配，分別填入 60 和 40。') }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('Read the trade column', '查看調整股數') }}</dt>
-          <dd>
-            {{ t('The Trade column shows how many shares to buy or sell, rounded to at most two decimal places. Estimates exclude trading fees and taxes.', '「調整股數」會自動顯示各檔需增加或減少的股數，最多顯示至小數點後兩位。試算未計入手續費與交易稅。') }}
-            <p>{{ t('Select the circular arrows beside Currency to recalculate with updated quotes. Hover over the icon to see “Refresh prices and exchange rates”.', '按計價幣種旁的循環箭頭圖示，即可更新報價並重新試算。滑鼠移到圖示上會顯示「更新股價與匯率」。') }}</p>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ t('Compare allocations', '比較調整前後的配置') }}</dt>
-          <dd>{{ t('The pie charts below the table show each holding’s share of the total value. The same color identifies a holding in both charts. The second chart appears once desired weights total 100% and the adjusted value is positive.', '表格下方的圓餅圖會顯示每檔標的占組合市值的比例。同一檔標的在兩張圖中使用相同顏色。期望比例合計為 100% 且調整後市值大於零時，就會顯示調整後的配置。') }}</dd>
-        </div>
-      </dl>
+      <ul>
+        <li>
+          <div>
+            <h3>{{ t('Add holdings', '加入持股') }}</h3>
+            <p>{{ t('Search for one stock or ETF at a time. You can combine symbols from different markets, such as 2330, AAPL and VOO. Enter the shares you own for each symbol, or 0 for a new position.', '逐一搜尋股票或 ETF 代號，例如 2330、AAPL、VOO。不同市場的標的可以放在同一組合。填入各檔現有股數，尚未持有的標的填 0。') }}</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>{{ t('Cash and currency', '設定金額與幣種') }}</h3>
+            <p>{{ t('Choose Deposit or Withdraw and enter a positive amount. Enter 0 to rebalance existing holdings. Choose TWD or USD for both the cash amount and portfolio value. For example, to withdraw US$500, select Withdraw, enter 500 and choose USD.', '選擇「投入」或「提取」後輸入正數。只調整現有持股時填 0。金額與組合市值都以所選的台幣（TWD）或美元（USD）計價。例如要提取 500 美元，選「提取」、輸入 500，再選 USD。') }}</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>{{ t('Desired weights', '設定期望比例') }}</h3>
+            <p>{{ t('Enter the percentage you want each holding to represent after rebalancing. The total must be 100%. For a 60/40 split, enter 60 for one holding and 40 for the other.', '填入調整後各檔的期望比例，合計須為 100%。例如兩檔標的要按六四比分配，分別填入 60 和 40。') }}</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>{{ t('Review trades', '查看調整股數') }}</h3>
+            <p>{{ t('The Trade column shows how many shares to buy or sell, rounded to at most two decimal places. Estimates exclude trading fees and taxes.', '「調整股數」會自動顯示各檔需增加或減少的股數，最多顯示至小數點後兩位。試算未計入手續費與交易稅。') }}</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>{{ t('Refresh quotes', '更新報價') }}</h3>
+            <p>{{ t('Select the circular arrows beside Currency to update prices and exchange rates. The calculator updates your results automatically.', '按計價幣種旁的循環箭頭圖示，即可更新股價與匯率，並自動重新試算。') }}</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>{{ t('Compare allocations', '比較調整前後配置') }}</h3>
+            <p>{{ t('The pie charts below the table show each holding’s share of the total value. The same color identifies a holding in both charts. The second chart fills in once desired weights total 100% and the adjusted value is positive.', '表格下方的圓餅圖會顯示各檔標的占組合市值的比例。同一檔標的在兩張圖中使用相同顏色。期望比例合計為 100% 且調整後市值大於零時，就會顯示調整後的配置。') }}</p>
+          </div>
+        </li>
+      </ul>
     </section>
 
     <section>
       <h2>{{ t('Portfolio management', '投資組合管理') }}</h2>
-      <dl>
-        <div>
-          <dt>{{ t('Sign in', '登入') }}</dt>
-          <dd>{{ t('Open the top-right menu and sign in with your username and password. A new username creates an account automatically. Use at least 12 characters, with both letters and digits and no other characters.', '從右上角選單登入，輸入使用者名稱及密碼。新名稱會自動註冊並登入，已有帳號請輸入原密碼。密碼至少 12 碼，限英文字母與數字，兩者都要有。') }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('Name and save a new portfolio', '命名與儲存新組合') }}</dt>
-          <dd>{{ t('Select the pencil to enter a name, then the disk to save. You can skip naming and identify the portfolio by its save date and time.', '按鉛筆圖示輸入名稱，再按磁碟片圖示儲存。也可以直接儲存，未命名的組合會以儲存日期和時間辨識。') }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('Edit a saved portfolio', '編輯已儲存的組合') }}</dt>
-          <dd>{{ t('On the calculator, select the pencil to rename the portfolio or the disk to save changes in place. Select × and confirm to delete it and return to a blank portfolio. To start another portfolio, select the circled ＋ below the portfolio panel.', '在首頁按鉛筆可重新命名，按磁碟片可儲存變更並更新原組合。按「×」並確認刪除後，首頁會切換到空白的新組合。想另外建立組合時，按組合框下方的圓形「＋」即可。') }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('Open and manage portfolios', '開啟與管理組合') }}</dt>
-          <dd>{{ t('Select your avatar in the top-right corner, then “Portfolio management”. Select a portfolio to open it in the calculator. Use the pencil to rename it or × to delete it after confirmation. You can also delete unnamed portfolios.', '點選右上角頭像，再選「投資組合管理」。點選組合可回到首頁編輯持股。清單中的鉛筆可重新命名，按「×」確認後即可刪除，未命名的組合也能刪除。') }}</dd>
-        </div>
-      </dl>
+      <ul>
+        <li>
+          <div>
+            <h3>{{ t('Sign in', '登入') }}</h3>
+            <p>{{ t('Open the top-right menu and sign in with your username and password. A new username creates an account automatically. Passwords must contain at least 12 characters. Use only letters and digits, with at least one of each.', '從右上角選單登入，輸入使用者名稱與密碼。新名稱會自動註冊並登入，已有帳號請輸入原密碼。密碼至少 12 碼，限英文字母與數字，兩者至少各一碼。') }}</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>{{ t('Save a portfolio', '儲存新組合') }}</h3>
+            <p>{{ t('Select the pencil to enter a name, then the disk to save. You can skip naming and identify the portfolio by its save date and time.', '按鉛筆圖示輸入名稱，再按磁碟片圖示儲存。也可以直接儲存，未命名的組合會以儲存日期和時間辨識。') }}</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>{{ t('Open a portfolio', '開啟組合') }}</h3>
+            <p>{{ t('Select your avatar in the top-right corner, then “Portfolio management”. Choose a saved portfolio to open it in the calculator.', '點選右上角頭像，再選「投資組合管理」。點選清單中的組合，即可回到首頁編輯持股。') }}</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>{{ t('Edit a portfolio', '編輯組合') }}</h3>
+            <p>{{ t('Use the pencil in the calculator or portfolio list to rename a portfolio. Select the disk in the calculator to save changes to the original portfolio. To start a new one, select the circled ＋ below the portfolio panel.', '在首頁或組合清單按鉛筆圖示可重新命名。在首頁按磁碟片圖示會儲存變更並更新原組合。若要另建組合，按組合框下方的圓形「＋」即可。') }}</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>{{ t('Delete a portfolio', '刪除組合') }}</h3>
+            <p>{{ t('Select × in the calculator or portfolio list and confirm to delete a saved portfolio, even if it has no name. Deleting the current portfolio opens a blank one in the calculator.', '在首頁或組合清單按「×」並確認，即可刪除已儲存的組合，未命名的組合也能刪除。刪除目前的組合後，首頁會切換到空白的新組合。') }}</p>
+          </div>
+        </li>
+      </ul>
     </section>
   </article>
 </main>
