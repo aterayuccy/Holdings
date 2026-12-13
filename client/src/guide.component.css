@@ -6,7 +6,8 @@ main {
 }
 
 article.workspace-card { padding: clamp(20px, 4vw, 44px); }
-h2, h3, p, ul { margin: 0; font-weight: 400; }
+h2, h3, p, ul { margin: 0; }
+.intro, h2, h3 { font-weight: 700; }
 .intro, h2 { text-align: center; text-wrap: balance; }
 .intro { font-size: clamp(1.125rem, 1.7vw, 1.25rem); line-height: 1.65; }
 
