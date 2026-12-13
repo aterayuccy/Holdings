@@ -1,5 +1,6 @@
 import { Component, computed, EventEmitter, Input, Output, signal } from '@angular/core'
 import { canonicalSymbol, rateToBase, rebalance, type CalculationRow } from './rebalance.js'
+import { pieSlices, signedCashFlow, splitCashFlow } from './portfolio-view.js'
 import { quoteBatch, type StockQuote } from './calculator-quotes'
 import { SavedPortfolioComponent, type PortfolioDraft } from './saved-portfolio.component'
 
@@ -30,11 +31,14 @@ interface DisplayRow {
 })
 export class CalculatorComponent {
   @Input() managing = false
+  @Output() manage = new EventEmitter<MouseEvent>()
   @Output() home = new EventEmitter<void>()
   readonly language = signal<Lang>('en')
   readonly ownerId = signal<number | null>(null)
   readonly symbol = signal('')
-  readonly cash = signal('0')
+  readonly withdrawal = signal(false)
+  readonly amount = signal('0')
+  readonly cash = computed(() => signedCashFlow(this.amount(), this.withdrawal()))
   readonly base = signal<BaseCurrency>('TWD')
   readonly holdings = signal<Holding[]>([])
   readonly pendingSearch = signal(false)
@@ -49,7 +53,8 @@ export class CalculatorComponent {
       this.generation++
       this.fxRequest++
       this.holdings.set([])
-      this.cash.set('0')
+      this.amount.set('0')
+      this.withdrawal.set(false)
       this.usdToTwd.set(null)
       this.base.set('TWD')
       this.notice.set(null)
@@ -101,7 +106,11 @@ export class CalculatorComponent {
         })
       } catch (e) { error = e instanceof Error ? e.message : this.t('Invalid values.', '輸入數值無效。') }
     }
-    return {rows, total, adjusted, error}
+    const charts = [
+      {label: this.t('Value before', '調整前組合市值'), total, slices: pieSlices(rows.map(row => row.value))},
+      {label: this.t('Value after', '調整後組合市值'), total: adjusted, slices: pieSlices(rows.map(row => row.desired))}
+    ]
+    return {rows, charts, error}
   })
 
   t(en: string, zh: string) { return this.language() === 'zh' ? zh : en }
@@ -157,6 +166,14 @@ export class CalculatorComponent {
   remove(symbol: string) {
     this.holdings.update(rows => rows.filter(row => row.symbol !== symbol))
   }
+  setAmount(input: HTMLInputElement) {
+    // Pasting a signed withdrawal must never turn it into a deposit.
+    if (input.value.startsWith('-')) {
+      this.withdrawal.set(true)
+      input.value = input.value.slice(1)
+    }
+    this.amount.set(input.value)
+  }
   async selectCurrency(currency: string) {
     if (currency !== 'TWD' && currency !== 'USD') return
     this.base.set(currency)
@@ -207,7 +224,9 @@ export class CalculatorComponent {
     this.notice.set(null)
     this.usdToTwd.set(null)
     this.symbol.set('')
-    this.cash.set(String(draft.cashFlow))
+    const { withdrawal, amount } = splitCashFlow(draft.cashFlow)
+    this.withdrawal.set(withdrawal)
+    this.amount.set(amount)
     this.base.set(draft.baseCurrency)
     this.holdings.set(draft.rows.map(({symbol, quantity, weight}) => ({
       symbol, quantity: String(quantity), weight: String(weight)

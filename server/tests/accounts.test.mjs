@@ -291,6 +291,23 @@ test('unnamed and named portfolios stay independent across sessions and owners',
   assert.equal((await alice('portfolio-get', undefined, { id: third.id })).summary.name, '退休投資')
 })
 
+test('deleting an unnamed legacy portfolio by ID preserves the other saved portfolios', async t => {
+  const { origin } = await startAccountServer(t)
+  const user = browser(origin)
+  await user('session')
+  await user('login', { username: 'Legacy', password: originalPassword })
+  const { portfolios: [named, legacy] } = await user('portfolios')
+  assert.equal(legacy.name, '')
+  assert.equal(legacy.savedAt, null)
+  const { summary: other } = await user('portfolio-save', { portfolio: mixedDraft })
+  assert.equal(other.name, '')
+
+  await user('portfolio-delete', { id: legacy.id })
+  await user('portfolio-get', undefined, { id: legacy.id, status: 404 })
+  assert.deepEqual((await user('portfolios')).portfolios, [other, named])
+  assert.deepEqual(await user('portfolio-get', undefined, { id: other.id }), { summary: other, portfolio: mixedDraft })
+})
+
 test('old single-slot data migrates once and legacy operations only affect that slot', async t => {
   const { origin } = await startAccountServer(t, { version: 0 })
   const user = browser(origin)

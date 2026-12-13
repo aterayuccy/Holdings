@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { rateToBase, rebalance } from './rebalance.js'
+import { pieSlices, signedCashFlow, splitCashFlow } from './portfolio-view.js'
 const stock = (symbol, weight, quantity, price, fx = 1) => ({ symbol, weight, quantity, price, fx, currency: 'TWD' })
 const rows = [stock('AAA', 50, 10, 100), stock('BBB', 50, 0, 50)]
 test('rebalance existing holdings without cash flow', () => {
@@ -59,4 +60,32 @@ test('fractional shares match target weights and conserve cash', () => {
     assert.ok(result.rows.every(row => row.targetShares >= 0 && Math.abs(row.actualWeight - row.weight) < 1e-8))
     assert.ok(Math.abs(result.buys - result.sells + result.remainingCash - cashFlow) < 1e-8)
   }
+})
+test('cash flow selector preserves saved withdrawals, decimals and blank drafts', () => {
+  assert.deepEqual(splitCashFlow('-500.50'), { withdrawal: true, amount: '500.50' })
+  assert.deepEqual(splitCashFlow('0'), { withdrawal: false, amount: '0' })
+  for (const raw of ['-500.50', '0', '0.25', '-0', '', '-1e-4']) {
+    const { amount, withdrawal } = splitCashFlow(raw)
+    assert.equal(signedCashFlow(amount, withdrawal), raw)
+  }
+  assert.equal(signedCashFlow('', true), '')
+  assert.equal(rebalance(rows, signedCashFlow('200', true)).targetTotal, 800)
+  assert.equal(rebalance(rows, signedCashFlow('200', false)).targetTotal, 1200)
+})
+test('pie percentages use converted values and keep colors aligned with zero-weight holdings', () => {
+  const result = rebalance([stock('AAA', 0, 3, 10, 30), stock('BBB', 40, 1, 100), stock('CCC', 60, 0, 50)], -200)
+  const before = pieSlices(result.rows.map(row => row.currentValue))
+  const after = pieSlices(result.rows.map(row => row.finalValue))
+  assert.deepEqual(before.map(s => s.percent), [90, 10, 0])
+  assert.deepEqual(after.map(s => s.percent), [0, 40, 60])
+  assert.deepEqual(after.map(s => s.color), before.map(s => s.color))
+  assert.match(before[0].path, /A50 50 0 1 1/)
+  assert.match(after[1].path, /A50 50 0 0 1/)
+})
+test('pies distinguish an entire position from unavailable values and a full withdrawal', () => {
+  for (const values of [[], [0, 0], [1, null], [-1, 3], [NaN], [Infinity]]) assert.deepEqual(pieSlices(values), [])
+  const [one] = pieSlices([200])
+  assert.equal(one.percent, 100)
+  assert.equal(one.path, '')
+  assert.deepEqual(pieSlices(rebalance(rows, -1000).rows.map(row => row.finalValue)), [])
 })

@@ -1,23 +1,50 @@
+@let pencil = 'M4 16.5 16.5 4a2.47 2.47 0 0 1 3.5 3.5L7.5 20 3 21zM14.5 6l3.5 3.5';
+@let disk = 'M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 0v6h9V3M7 21v-8h10v8';
+@let saveAction = t('Save portfolio', '儲存組合');
 @if (managing) {
   <section class="manager">
     @if (!listed() && busy()) {
       <p class="empty" role="status">{{ t('Loading portfolios…', '正在載入組合…') }}</p>
     } @else if (listed()) {
       <div class="list">
-        @for (item of portfolios(); track item.id) {
-          <button type="button" class="option" [disabled]="busy()" (click)="requestSwitch(item.id)">
-            <span class="option-text">
-              <strong>{{ label(item) }}</strong>
-              <small>{{ holdingsText(item) }}</small>
-            </span>
-            @if (item.id === current()?.id) {
-              <span class="active">{{ dirty() ? t('Unsaved changes', '尚未儲存') : t('Current', '目前組合') }}</span>
-            }
-            @if (item.name && item.savedAt) {
-              <time [attr.datetime]="item.savedAt">{{ savedTime(item) }}</time>
-            }
-            <i aria-hidden="true" class="chevron"></i>
-          </button>
+        @for (item of displayList(); track item.id) {
+          @let active = item.id === current()?.id;
+          @let title = label(item);
+          <div class="entry" [class.active]="active" role="group" [attr.aria-label]="title">
+            <button type="button" class="option" [disabled]="busy()" (click)="requestSwitch(item.id)">
+              <span class="details">
+                @if (active) {
+                  <span class="badge" [class.unsaved]="dirty()">{{ dirty() ? t('Unsaved changes', '尚未儲存') : t('Current', '目前組合') }}</span>
+                }
+                <small>{{ holdingsText(item) }}</small>
+              </span>
+              <span class="title">
+                <strong>{{ title }}</strong>
+                @if (item.name && item.savedAt) {
+                  <time [attr.datetime]="item.savedAt">{{ savedTime(item) }}</time>
+                }
+              </span>
+            </button>
+            <div class="actions">
+              <button type="button" [title]="t('Rename portfolio', '重新命名')"
+                  [attr.aria-label]="t('Rename portfolio', '重新命名') + ' · ' + title"
+                  [disabled]="busy()" (click)="openPrompt({kind: 'name', item})">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="pencil"/></svg>
+              </button>
+              @if (active) {
+                <button type="button" class="primary" [attr.aria-label]="saveAction"
+                    [title]="t('Save changes to this portfolio', '儲存並更新原組合')"
+                    [disabled]="busy() || !dirty()" (click)="save(item.id)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="disk"/></svg>
+                </button>
+              }
+              <button type="button" class="danger" [title]="t('Delete portfolio', '刪除組合')"
+                  [attr.aria-label]="t('Delete portfolio', '刪除組合') + ' · ' + title"
+                  [disabled]="busy()" (click)="openPrompt({kind: 'delete', item})">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg>
+              </button>
+            </div>
+          </div>
         } @empty {
           <div class="empty">
             <h2>{{ t('No saved portfolios yet', '尚無已儲存的組合') }}</h2>
@@ -26,8 +53,16 @@
           </div>
         }
       </div>
+      @if (portfolios().length) {
+        <button type="button" class="new" [title]="t('New portfolio', '新增組合')" [attr.aria-label]="t('New portfolio', '新增組合')"
+            [disabled]="busy()" (click)="requestSwitch(null)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+        </button>
+      }
     }
-    @if (!prompt() && message(); as status) {
+    @if (success(); as status) {
+      <p class="success" role="status">{{ messageText(status) }}</p>
+    } @else if (!prompt() && message(); as status) {
       <div class="manager-error">
         <p class="notice" role="alert">{{ messageText(status) }}</p>
         <button type="button" (click)="fetchList()" [disabled]="busy()">{{ t('Refresh list', '重新整理清單') }}</button>
@@ -44,33 +79,23 @@
         <span class="success" role="status">{{ messageText(status) }}</span>
       }
     </div>
-    <div class="actions">
-      @let nameAction = current() ? t('Rename portfolio', '重新命名') : t('Name portfolio', '命名組合');
-      <button type="button" [title]="nameAction" [attr.aria-label]="nameAction"
-          [disabled]="busy()" (click)="openPrompt({kind: 'name'})">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 16.5 16.5 4a2.47 2.47 0 0 1 3.5 3.5L7.5 20 3 21zM14.5 6l3.5 3.5"/>
-        </svg>
-      </button>
-      <button type="button" class="primary" [attr.aria-label]="t('Save portfolio', '儲存組合')"
-          [title]="current() ? t('Save changes to this portfolio', '儲存並更新原組合') : t('Save portfolio', '儲存組合')"
-          [disabled]="busy()" (click)="save()">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 0v6h9V3M7 21v-8h10v8"/>
-        </svg>
-      </button>
-      @if (current()) {
-        <button type="button" [title]="t('New portfolio', '新增組合')" [attr.aria-label]="t('New portfolio', '新增組合')"
-            [disabled]="busy()" (click)="requestSwitch(null)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+    @if (current()) {
+      <a href="/portfolio" (click)="manage.emit($event)">
+        {{ dirty() ? t('Go to portfolio management to save', '前往投資組合管理儲存變更') : t('Portfolio management', '投資組合管理') }}
+      </a>
+    } @else {
+      <div class="actions">
+        @let nameAction = t('Name portfolio', '命名組合');
+        <button type="button" [title]="nameAction" [attr.aria-label]="nameAction"
+            [disabled]="busy()" (click)="openPrompt({kind: 'name', item: null})">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="pencil"/></svg>
         </button>
-        <button type="button" class="danger" [attr.aria-label]="t('Delete portfolio', '刪除組合')"
-            [title]="portfolioName() ? t('Delete portfolio', '刪除組合') : t('Name the portfolio before deleting it', '命名後即可刪除')"
-            [disabled]="busy() || !portfolioName()" (click)="openPrompt({kind: 'delete'})">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg>
+        <button type="button" class="primary" [attr.aria-label]="saveAction" [title]="saveAction"
+            [disabled]="busy()" (click)="save(null)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="disk"/></svg>
         </button>
-      }
-    </div>
+      </div>
+    }
     @if (!prompt() && !success() && message(); as status) {
       <p class="notice" role="alert">{{ messageText(status) }}</p>
     }
@@ -83,7 +108,7 @@
       @case ('name') {
         <form (submit)="submitName($event)">
           <h2 id="portfolio-dialog-title">
-            {{ current() ? t('Rename portfolio', '重新命名') : t('Portfolio name', '組合名稱') }}
+            {{ action.item ? t('Rename portfolio', '重新命名') : t('Portfolio name', '組合名稱') }}
           </h2>
           <label for="portfolio-name">{{ t('Name (optional)', '名稱（選填）') }}</label>
           <input id="portfolio-name" autofocus #name type="text" autocomplete="off" [value]="nameInput()"
@@ -108,7 +133,10 @@
       }
       @case ('delete') {
         <h2 id="portfolio-dialog-title">{{ t('Delete this portfolio?', '刪除這個組合？') }}</h2>
-        <p class="modal-name">{{ currentLabel() }}</p>
+        <p class="modal-name">{{ label(action.item) }}</p>
+        @if (action.item.id === current()?.id && dirty()) {
+          <p>{{ t('Unsaved edits to this portfolio will also be lost.', '這個組合尚未儲存的變更也會一併刪除。') }}</p>
+        }
         <div class="dialog-actions">
           <button type="button" autofocus (click)="cancelPrompt()" [disabled]="busy()">{{ t('Cancel', '取消') }}</button>
           <button class="danger" type="button" (click)="remove()" [disabled]="busy()">{{ t('Delete portfolio', '刪除組合') }}</button>

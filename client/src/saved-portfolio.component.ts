@@ -18,7 +18,10 @@ interface PortfolioSummary {
   count: number
 }
 
-type Prompt = {kind: 'name' | 'delete'} | {kind: 'switch'; id: number | null}
+type Prompt =
+  | {kind: 'name'; item: PortfolioSummary | null}
+  | {kind: 'delete'; item: PortfolioSummary}
+  | {kind: 'switch'; id: number | null}
 type Message = 'saved' | 'deleted' | 'failed' | 'invalid' | 'name' | 'missing'
 
 function emptyDraft(): PortfolioDraft { return {rows: [], cashFlow: '0', baseCurrency: 'TWD'} }
@@ -48,6 +51,7 @@ export class SavedPortfolioComponent implements OnChanges, OnDestroy {
   @Input({required: true}) lang!: 'en' | 'zh'
   @Input({required: true}) set draft(value: PortfolioDraft) { this.editing.set(value) }
   @Input() managing = false
+  @Output() manage = new EventEmitter<MouseEvent>()
   @Output() home = new EventEmitter<void>()
   @Output() loaded = new EventEmitter<PortfolioDraft>()
   @ViewChild('modal', {static: true}) private modal!: ElementRef<HTMLDialogElement>
@@ -70,7 +74,10 @@ export class SavedPortfolioComponent implements OnChanges, OnDestroy {
   readonly current = computed(() => this.portfolios().find(item => item.id === this.activeId()))
   readonly newName = signal('')
   readonly dirty = computed(() => draftKey(this.editing()) !== this.baseline() || (!this.current() && !!this.newName()))
-  readonly portfolioName = computed(() => this.current()?.name ?? this.newName())
+  readonly displayList = computed(() => {
+    const active = this.current()
+    return active ? [active, ...this.portfolios().filter(item => item.id !== active.id)] : this.portfolios()
+  })
   readonly prompt = signal<Prompt | null>(null)
   readonly nameInput = signal('')
   readonly busy = signal(false)
@@ -186,7 +193,8 @@ export class SavedPortfolioComponent implements OnChanges, OnDestroy {
     this.baseline.set(draftKey(draft))
     this.message.set('saved')
   }
-  save() {
+  save(id: number | null) {
+    if (id !== this.activeId() || (id !== null && !this.dirty())) return
     return this.run(generation => this.writeDraft(generation))
   }
 
@@ -236,7 +244,7 @@ export class SavedPortfolioComponent implements OnChanges, OnDestroy {
 
   openPrompt(prompt: Prompt) {
     this.message.set(null)
-    if (prompt.kind === 'name') this.nameInput.set(this.portfolioName())
+    if (prompt.kind === 'name') this.nameInput.set(prompt.item?.name ?? this.newName())
     this.prompt.set(prompt)
     afterNextRender(() => {
       if (this.prompt() && !this.modal.nativeElement.open) this.modal.nativeElement.showModal()
@@ -255,16 +263,17 @@ export class SavedPortfolioComponent implements OnChanges, OnDestroy {
   }
   submitName(event: Event) {
     event.preventDefault()
-    if (this.busy() || this.prompt()?.kind !== 'name') return
+    const prompt = this.prompt()
+    if (this.busy() || prompt?.kind !== 'name') return
     const name = this.nameInput().trim()
     if ([...name].length > 80) { this.message.set('name'); return }
-    const id = this.activeId()
-    if (id === null) {
+    if (!prompt.item) {
       this.newName.set(name)
       this.closePrompt()
       this.heading?.nativeElement.focus()
       return
     }
+    const id = prompt.item.id
     void this.run(async generation => {
       const {summary} = await accountRequest<{summary: PortfolioSummary}>('portfolio-rename', {id, name})
       if (this.generation !== generation) return
@@ -274,13 +283,14 @@ export class SavedPortfolioComponent implements OnChanges, OnDestroy {
     })
   }
   remove() {
-    const id = this.activeId()
-    if (id === null || !this.portfolioName() || this.prompt()?.kind !== 'delete') return
+    const prompt = this.prompt()
+    if (prompt?.kind !== 'delete') return
+    const id = prompt.item.id
     void this.run(async generation => {
       await accountRequest('portfolio-delete', {id})
       if (generation !== this.generation) return
       this.portfolios.update(items => items.filter(item => item.id !== id))
-      this.changeDraft(null, emptyDraft())
+      if (this.activeId() === id) this.changeDraft(null, emptyDraft())
       this.closePrompt()
       this.heading?.nativeElement.focus()
       this.message.set('deleted')
