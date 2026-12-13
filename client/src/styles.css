@@ -1,4 +1,5 @@
 :root {
+  --topbar-height: 84px;
   color-scheme: light;
   --bg: #f5f8fa;
   --surface: #fff;
@@ -38,8 +39,11 @@
   --overlay-shadow: 0 18px 56px #0006;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scrollbar-gutter: stable; scroll-padding-block: 68px calc(60px + env(safe-area-inset-bottom)); }
+html { scrollbar-gutter: stable; scroll-padding-block: calc(var(--topbar-height) + 12px) calc(60px + env(safe-area-inset-bottom)); }
 html:has(dialog[open]) { overflow: hidden; }
+@media (max-width: 980px) {
+  :root { --topbar-height: 64px; }
+}
 body { margin: 0; background: var(--bg); color: var(--text); }
 button, input, select { font: inherit; }
 button, select { cursor: pointer; }

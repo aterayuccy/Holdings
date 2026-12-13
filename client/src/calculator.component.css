@@ -82,12 +82,12 @@ figure {
   gap: 15px;
   min-width: 0;
   margin: 0;
-  padding-inline: clamp(10px, 2.5vw, 36px);
+  padding-inline: clamp(8px, 1vw, 16px);
 }
 figure + figure { box-shadow: -1px 0 var(--border); }
 figcaption { color: var(--muted); font-size: .92rem; text-align: center; overflow-wrap: anywhere; max-width: 100%; }
 figcaption strong { display: block; margin-top: 3px; font-size: clamp(1.2rem, 1.85vw, 1.65rem); letter-spacing: -.025em; font-weight: 650; color: var(--text); }
-.pie { display: block; width: min(92%, 188px); aspect-ratio: 1; flex: none; }
+.pie { display: block; width: min(100%, 264px); aspect-ratio: 1; flex: none; }
 svg.pie path { stroke: var(--surface); stroke-width: 1; stroke-linejoin: round; }
 svg.pie g:hover { filter: brightness(1.1); }
 .empty-pie {
@@ -171,12 +171,16 @@ td input { width: clamp(68px, 6.5vw, 96px); min-height: 38px; border-radius: 9px
   .empty-row td:not(:first-child) { display: none; }
   tbody tr:not(.empty-row):is(:hover, :focus-within) { background: none; }
 }
+@media (max-width: 620px) {
+  .allocation-card { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
+  figure + figure { box-shadow: none; border-top: 1px solid var(--border); padding-top: 20px; }
+  .pie { max-width: clamp(154px, 55vw - 18px, 264px); }
+}
 @media (max-width: 480px) {
-  .allocation-card { row-gap: 10px; }
   figure { padding-inline: 8px; gap: 10px; }
   figcaption, .legend, .empty-pie { font-size: .78rem; }
   .legend li { gap: 4px; }
   .legend i { width: 8px; height: 8px; }
-  .pie { width: min(100%, 144px); }
+  .pie { max-width: clamp(154px, 55vw - 18px, 202px); }
   .workspace-layout { width: calc(100% - 24px); margin: 16px auto; }
 }
