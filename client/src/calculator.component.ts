@@ -31,7 +31,6 @@ interface DisplayRow {
 })
 export class CalculatorComponent {
   @Input() managing = false
-  @Output() manage = new EventEmitter<MouseEvent>()
   @Output() home = new EventEmitter<void>()
   readonly language = signal<Lang>('en')
   readonly ownerId = signal<number | null>(null)
@@ -166,13 +165,13 @@ export class CalculatorComponent {
   remove(symbol: string) {
     this.holdings.update(rows => rows.filter(row => row.symbol !== symbol))
   }
+  preventNegative(event: InputEvent) {
+    if (/[-−－]/.test(event.data ?? '')) event.preventDefault()
+  }
   setAmount(input: HTMLInputElement) {
-    // Pasting a signed withdrawal must never turn it into a deposit.
-    if (input.value.startsWith('-')) {
-      this.withdrawal.set(true)
-      input.value = input.value.slice(1)
-    }
-    this.amount.set(input.value)
+    // Fallback for autofill and paste events without beforeinput data.
+    if (input.value.startsWith('-')) input.value = this.amount()
+    else this.amount.set(input.value)
   }
   async selectCurrency(currency: string) {
     if (currency !== 'TWD' && currency !== 'USD') return

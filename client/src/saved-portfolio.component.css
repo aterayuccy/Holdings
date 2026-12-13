@@ -2,10 +2,18 @@
 .editor { display: grid; gap: 14px; }
 .title, .details { display: grid; min-width: 0; gap: 5px; overflow-wrap: anywhere; }
 .title { justify-items: center; text-align: center; }
-.editor a { justify-self: center; text-align: center; color: var(--accent); font-size: .9rem; font-weight: 600; text-underline-offset: 4px; }
 .actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .actions button, .new { display: grid; place-items: center; min-height: 42px; padding: .5rem; }
-.new { margin: 16px auto 0; width: 42px; color: var(--accent); }
+.new {
+  margin: 16px auto 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--accent);
+  box-shadow: var(--shadow);
+}
+.new svg { width: 22px; height: 22px; }
+.new:hover:enabled { background: var(--accent); color: var(--accent-text); }
 svg {
   width: 20px;
   height: 20px;
