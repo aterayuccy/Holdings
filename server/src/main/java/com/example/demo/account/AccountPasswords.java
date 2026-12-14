@@ -8,7 +8,8 @@ import java.util.regex.Pattern;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 final class AccountPasswords {
-    private static final Pattern PASSWORD = Pattern.compile("(?=.*[a-zA-Z])(?=.*[0-9])[a-zA-Z0-9]{12,}");
+    private static final Pattern LETTER = Pattern.compile("[a-zA-Z]");
+    private static final Pattern DIGIT = Pattern.compile("[0-9]");
     private static final BCryptPasswordEncoder BCRYPT = new BCryptPasswordEncoder(
             BCryptPasswordEncoder.BCryptVersion.$2Y, 12);
     // Equalize the dominant credential check when a submitted username does not exist.
@@ -17,7 +18,8 @@ final class AccountPasswords {
     private AccountPasswords() {}
 
     static String hash(String password) {
-        if (password == null || !PASSWORD.matcher(password).matches()) {
+        if (password == null || password.codePointCount(0, password.length()) < 10
+                || !LETTER.matcher(password).find() || !DIGIT.matcher(password).find()) {
             throw new ApiFailure(422, "password_invalid");
         }
         return BCRYPT.encode(material(password));

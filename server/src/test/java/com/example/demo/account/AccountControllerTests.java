@@ -23,11 +23,18 @@ class AccountControllerTests {
             new AccountController(store, portfolios, attempts, json)).build();
 
     @Test
-    void phpPasswordsIncludeTheEntireInputAndKeepTheTwelveCharacterMinimum() {
+    void phpPasswordsIncludeTheEntireInput() {
         assertTrue(AccountPasswords.matches("a".repeat(150) + "2", PHP_HASH));
         assertFalse(AccountPasswords.matches("a".repeat(150) + "3", PHP_HASH));
-        assertTrue(AccountPasswords.matches("thePassword1", AccountPasswords.hash("thePassword1")));
-        for (String invalid : new String[]{"abcdefghij1", "123456789012", "onlyLettersHere", "thePassword1!"}) {
+    }
+
+    @Test
+    void newPasswordsAllowSymbolsAndRequireTenCharactersWithAnEnglishLetterAndDigit() {
+        for (String valid : new String[]{"abcdefghi1", "abcdefg1!\uD83D\uDD12", "thePassword1!"}) {
+            assertTrue(AccountPasswords.matches(valid, AccountPasswords.hash(valid)));
+        }
+        for (String invalid : new String[]{
+                "abcdefg1!", "abcdef1!\uD83D\uDD12", "1234567890!", "onlyLetters!", "123456789012", "onlyLettersHere"}) {
             assertEquals("password_invalid", assertThrows(ApiFailure.class, () -> AccountPasswords.hash(invalid)).getMessage());
         }
     }

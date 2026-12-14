@@ -12,7 +12,7 @@ On the calculator, use the pencil to name or rename a portfolio and the disk to 
 
 Open **Portfolio management** at `/portfolio` from the avatar menu. Select a portfolio to open it in the calculator at `/` and refresh its quotes. Use the pencil on any row to rename that portfolio or **×** to delete it after confirmation. You can also delete unnamed portfolios.
 
-The sign-in form creates an account for a new username and verifies the password for a returning user. Passwords use at least 12 letters and digits combined, including at least one of each. Account management supports changing the username or password and deleting the account with its saved portfolios.
+The sign-in form creates an account for a new username and verifies the password for a returning user. New passwords must have at least 10 characters, including at least one English letter and one digit. Symbols are optional. Account management supports changing the username or password and deleting the account with its saved portfolios.
 
 The calculator and portfolio list link to a bilingual [user guide](https://holdings.alwaysdata.net/guide). The Angular interface defaults to English and light mode. The top-right menu offers Traditional Chinese and a dark theme. These preferences are saved in the browser.
 
