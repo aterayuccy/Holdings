@@ -136,7 +136,7 @@ test('combined sign-in only creates new usernames and checks existing passwords'
   const alice = browser(origin)
   const other = browser(origin)
   const [guest] = await Promise.all([alice('session'), other('session')])
-  const credentials = { username: 'Alice', password: 'thePassword1' }
+  const credentials = { username: 'Alice', password: 'Abcd1234!?' }
   await alice('sign-in', credentials, { csrf: 'wrong', status: 403 })
   const weak = await alice('sign-in', { ...credentials, password: 'tooShort1' }, { status: 422 })
   assert.equal(weak.error, 'password_invalid')
@@ -156,6 +156,12 @@ test('combined sign-in only creates new usernames and checks existing passwords'
   assert.equal(wrong.error, 'credentials_invalid')
   assert.equal((await other('session')).accountId, null)
   assert.equal((await other('sign-in', credentials)).accountId, first.accountId)
+  const rejected = await other('password', { currentPassword: credentials.password, newPassword: 'abcde12!?' }, { status: 422 })
+  assert.equal(rejected.error, 'password_invalid')
+  const newPassword = 'NewPass!42'
+  await other('password', { currentPassword: credentials.password, newPassword })
+  await other('logout', {})
+  assert.equal((await other('sign-in', { username: credentials.username, password: newPassword })).accountId, first.accountId)
   await other('logout', {})
   assert.equal((await other('sign-in', { username: 'LEGACY', password: originalPassword })).accountId, 17)
 })
@@ -179,7 +185,7 @@ test('account and portfolio ownership across real Java HTTP sessions', async t =
   const bobPassword = 'differentPass99'
   const password = 'a'.repeat(150) + '2'
   await alice('register', { username: 'Alice', password: oldPassword }, { csrf: 'wrong', status: 403 })
-  for (const invalid of ['1234567890ab!', 'lettersOnlyPassword', '123456789012', 'tooShort1']) {
+  for (const invalid of ['1234567890!', 'lettersOnlyPassword', '123456789012', 'tooShort1']) {
     assert.equal((await alice('register', { username: 'Alice', password: invalid }, { status: 422 })).error, 'password_invalid')
   }
   const firstAccount = await alice('register', { username: 'Alice', password: oldPassword })

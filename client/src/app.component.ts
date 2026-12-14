@@ -16,11 +16,11 @@ const copy = {
     pass: 'Password', currentPass: 'Current password', newPass: 'New password', rename: 'Change username',
     passwordChange: 'Change password', remove: 'Delete account', close: 'Close', cancel: 'Cancel',
     deleteWarning: 'Deleting your account permanently removes your username and all your saved portfolios. Enter your current password to confirm.',
-    passHint: 'Use at least 12 letters and digits, with at least one of each.',
+    passHint: 'Use at least 10 characters, including an English letter and a digit. Symbols are optional.',
     busy: 'Please wait…', confirmDelete: 'Permanently delete account', save: 'Save changes',
     renamed: 'Username updated.', passwordChanged: 'Password updated.',
     username_invalid: 'Use 1–40 letters, numbers, periods, hyphens or underscores for your username.',
-    username_taken: 'That username is already in use.', password_invalid: 'Use at least 12 characters with both letters and numbers.',
+    username_taken: 'That username is already in use.', password_invalid: 'Enter at least 10 characters with an English letter and a digit.',
     credentials_invalid: 'The username or password is incorrect.', current_password_invalid: 'The current password is incorrect.',
     auth_required: 'Please sign in to continue.', csrf_invalid: 'Your session changed. Please try again.',
     rate_limited: 'Too many attempts. Please try again later.', request_invalid: 'Check the fields and try again.',
@@ -35,11 +35,11 @@ const copy = {
     pass: '密碼', currentPass: '目前密碼', newPass: '新密碼', rename: '更改使用者名稱',
     passwordChange: '更改密碼', remove: '刪除帳號', close: '關閉', cancel: '取消',
     deleteWarning: '刪除後，帳號和所有已儲存的投資組合都會永久移除。請輸入目前密碼以確認。',
-    passHint: '密碼限英文字母與數字，至少 12 碼，兩者至少各一碼。',
+    passHint: '密碼至少 10 碼，須包含英文字母和數字各至少一個，可加入符號。',
     busy: '處理中…', confirmDelete: '永久刪除帳號', save: '儲存變更',
     renamed: '使用者名稱已更新。', passwordChanged: '密碼已更新。',
     username_invalid: '使用者名稱限 1～40 個字元，可用文字、數字、半形句點、連字號或底線。',
-    username_taken: '這個使用者名稱已有人使用。', password_invalid: '請依密碼規則輸入密碼。',
+    username_taken: '這個使用者名稱已有人使用。', password_invalid: '請輸入至少 10 碼，並包含英文字母和數字。',
     credentials_invalid: '使用者名稱或密碼有誤。', current_password_invalid: '目前密碼有誤。',
     auth_required: '請重新登入後繼續。', csrf_invalid: '登入狀態已變更，請重試。',
     rate_limited: '嘗試次數過多，請稍後再試。', request_invalid: '請檢查欄位後再試一次。',
@@ -212,7 +212,8 @@ export class AppComponent implements OnInit {
     const newPassword = String(fields.get('newPassword') ?? '');
     const action = this.mode;
     if (action === 'account') return;
-    if (action === 'password' && !/^(?=.*[a-zA-Z])(?=.*[0-9])[a-zA-Z0-9]{12,}$/.test(newPassword)) {
+    if (action === 'password' && (Array.from(newPassword).length < 10 ||
+        !/[a-zA-Z]/.test(newPassword) || !/[0-9]/.test(newPassword))) {
       this.showError(new AccountApiError('password_invalid'));
       return;
     }
