@@ -76,7 +76,7 @@
 @let editTitle = mode === 'rename' ? t.rename : mode === 'password' ? t.passwordChange : null;
 <dialog #dialog class="account-dialog" [attr.aria-label]="editTitle ?? (username ? t.manage : t.login)" (cancel)="cancelDialog($event)" (close)="onDialogClosed()">
   @if (dialogOpen) {
-    <div class="dialog-panel">
+    <div class="dialog-panel" [class.profile-panel]="mode === 'account' || editTitle !== null">
       <header class="dialog-header">
         @if (username) {
           <div class="account-heading"><span class="avatar" aria-hidden="true">{{ initial }}</span><h2 class="dialog-title">{{ username }}</h2></div>
