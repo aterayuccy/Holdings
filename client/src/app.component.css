@@ -97,7 +97,7 @@
 .dialog-panel:has(.account-actions) { height: 100%; gap: var(--panel-padding); }
 .dialog-panel:has(.notice.success) { gap: 12px; }
 .dialog-header:has(+ .account-actions) { flex-grow: 1; }
-.dialog-header:has(+ .account-actions) .account-heading { grid-area: 1 / 1 / 2 / -1; }
+.dialog-header:has(+ .account-actions) .account-heading { grid-area: 1 / 1 / 2 / -1; padding-block-start: 12px; }
 .dialog-header:has(+ .account-actions) .avatar { width: 84px; height: 84px; font-size: 2.25rem; }
 .dialog-header:has(+ .account-actions) .dialog-title { max-width: 100%; font-size: 1.875rem; line-height: 1.2; }
 .account-heading + .close { grid-area: 1 / 3; align-self: start; }
@@ -119,7 +119,7 @@ button:disabled { cursor: wait; opacity: .65; }
 .form-title { margin: 0; font-size: 1.05rem; }
 .dialog-panel .login-form { display: flex; flex-direction: column; flex: 1; margin-block: 0; }
 .login-form > label:first-child, .form-actions.sign-in { margin-top: auto; }
-.form-actions.sign-in { justify-content: center; }
+.form-actions.sign-in, .form-actions.edit { justify-content: center; }
 .sign-in .submit { min-width: max(5.25rem, 28%); padding-inline: 14px; }
 footer {
   position: sticky;

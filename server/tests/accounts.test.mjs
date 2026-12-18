@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 
 // Build the release JAR first. Each scenario opens an isolated copy of a PHP-format SQLite fixture.
 const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin', 'java') : 'java'
-const jar = fileURLToPath(new URL('../target/demo-0.0.1-SNAPSHOT.jar', import.meta.url))
+const jar = fileURLToPath(new URL('../target/holdings.jar', import.meta.url))
 
 function browser(origin) {
   let cookie = ''
@@ -80,7 +80,7 @@ function seedPhpDatabase(file, version) {
   }
 }
 
-async function startAccountServer(t, { version = 1, missing = false } = {}) {
+async function startAccountServer(t, { version = 1, missing = false, verification = '' } = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'sharebalance-http-'))
   let server
   let closed
@@ -100,7 +100,10 @@ async function startAccountServer(t, { version = 1, missing = false } = {}) {
     seedPhpDatabase(source, version)
     await copyFile(source, sqlite)
   }
-  const env = { ...process.env, SHAREBALANCE_DATA_DIR: directory, SHAREBALANCE_ALLOW_CREATE: 'false' }
+  const env = {
+    ...process.env, SHAREBALANCE_DATA_DIR: directory, SHAREBALANCE_ALLOW_CREATE: 'false',
+    GOOGLE_SITE_VERIFICATION_FILE: verification,
+  }
   const listener = createServer()
   listener.listen(0, '127.0.0.1')
   await once(listener, 'listening')
@@ -131,8 +134,42 @@ async function startAccountServer(t, { version = 1, missing = false } = {}) {
   return { origin, sqlite, source }
 }
 
+test('only public pages are listed and only the configured site owner can verify', async t => {
+  const verification = 'google123abc.html'
+  const { origin } = await startAccountServer(t, { verification })
+  const host = 'https://holdings.alwaysdata.net'
+  const robots = await fetch(origin + '/robots.txt')
+  assert.equal(robots.status, 200)
+  assert.ok((await robots.text()).includes('Sitemap: ' + host + '/sitemap.xml'))
+  const sitemap = await fetch(origin + '/sitemap.xml')
+  assert.equal(sitemap.status, 200)
+  assert.match(sitemap.headers.get('content-type'), /xml/)
+  const urls = Array.from((await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1])
+  assert.deepEqual(urls, [host + '/', host + '/guide'])
+  for (const path of ['/', '/index.html', '/guide', '/guide/', '/portfolio', '/portfolio/']) {
+    const page = await fetch(origin + path)
+    assert.equal(page.status, 200, path)
+    assert.match(await page.text(), /<title>Holdings<\/title>/)
+    assert.equal(page.headers.get('cache-control'), 'no-cache', path)
+    if (path.startsWith('/portfolio')) {
+      assert.equal(page.headers.get('x-robots-tag'), 'noindex')
+      assert.equal(page.headers.get('link'), null)
+    } else {
+      const canonical = path.startsWith('/guide') ? '/guide' : '/'
+      assert.equal(page.headers.get('link'), '<' + host + canonical + '>; rel="canonical"', path)
+      assert.equal(page.headers.get('x-robots-tag'), null)
+    }
+  }
+  assert.equal((await fetch(origin + '/api/ready')).headers.get('x-robots-tag'), 'noindex')
+  const proof = await fetch(origin + '/' + verification)
+  assert.equal(proof.status, 200)
+  assert.equal(await proof.text(), 'google-site-verification: ' + verification)
+  assert.equal((await fetch(origin + '/google456def.html')).status, 404)
+})
+
 test('combined sign-in only creates new usernames and checks existing passwords', async t => {
   const { origin } = await startAccountServer(t)
+  assert.equal((await fetch(origin + '/google123abc.html')).status, 404)
   const alice = browser(origin)
   const other = browser(origin)
   const [guest] = await Promise.all([alice('session'), other('session')])

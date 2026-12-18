@@ -73,7 +73,8 @@
   </a></footer>
 }
 
-<dialog #dialog class="account-dialog" [attr.aria-label]="username ? t.manage : t.login" (cancel)="cancelDialog($event)" (close)="onDialogClosed()">
+@let editTitle = mode === 'rename' ? t.rename : mode === 'password' ? t.passwordChange : null;
+<dialog #dialog class="account-dialog" [attr.aria-label]="editTitle ?? (username ? t.manage : t.login)" (cancel)="cancelDialog($event)" (close)="onDialogClosed()">
   @if (dialogOpen) {
     <div class="dialog-panel">
       <header class="dialog-header">
@@ -96,10 +97,9 @@
         </div>
       } @else {
         <form (submit)="submit($event)" [class.login-form]="mode === 'login'" #accountForm>
-          @switch (mode) {
-            @case ('rename') { <h3 class="form-title">{{ t.rename }}</h3> }
-            @case ('password') { <h3 class="form-title">{{ t.passwordChange }}</h3> }
-            @case ('delete') { <h3 class="form-title danger-text">{{ t.remove }}</h3><p class="hint">{{ t.deleteWarning }}</p> }
+          @if (mode === 'delete') {
+            <h3 class="form-title danger-text">{{ t.remove }}</h3>
+            <p class="hint">{{ t.deleteWarning }}</p>
           }
           @if (mode === 'login' || mode === 'rename') {
             <label>{{ mode === 'rename' ? t.newName : t.name }}
@@ -118,7 +118,7 @@
           @if (mode === 'login' || mode === 'password') {
             <p id="password-rules" class="hint">{{ mode === 'login' ? t.signInHint + (lang === 'en' ? ' ' : '') + t.passHint : t.passHint }}</p>
           }
-          <div class="form-actions" [class.sign-in]="mode === 'login'">
+          <div class="form-actions" [class.sign-in]="mode === 'login'" [class.edit]="editTitle !== null">
             @if (username) { <button type="button" class="action" (click)="selectMode('account')" [disabled]="busy">{{ t.cancel }}</button> }
             <button type="submit" class="submit" [class.danger]="mode === 'delete'" [disabled]="busy" [attr.aria-busy]="busy">{{ submitLabel }}</button>
           </div>

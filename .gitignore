@@ -1,6 +1,7 @@
 # Local development data
 server/data/
 *.db
+*.db-*
 *.mv.db
 *.lock.db
 *.sqlite
@@ -15,3 +16,16 @@ server/data/
 !.env.example
 .vscode/
 .runtime/
+
+# Local private keys and keystores
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+
+# Python backup and migration tools
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/

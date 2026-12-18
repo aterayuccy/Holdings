@@ -1,62 +1,42 @@
-# Holdings
+# Holdings｜投資組合再平衡試算
 
-[Live app](https://holdings.alwaysdata.net/) · [GitHub repository](https://github.com/aterayuccy/Holdings)
+[線上試算](https://holdings.alwaysdata.net/) · [使用說明](https://holdings.alwaysdata.net/guide) · [本機開發與測試](docs/development.md) · [自動化驗證](.github/workflows/verify.yml)
 
-Calculate how many shares to buy or sell to reach your desired allocation. Add stocks, enter the shares you hold and give each stock a desired weight. Weights must add up to 100%. Choose Deposit or Withdraw and enter a positive amount. Use zero to rebalance existing holdings. The charts below the table compare each holding’s share of the total value before and after rebalancing.
+想把台股和美股 ETF 調回六四比，這次該買進或賣出幾股？輸入現有股數、期望比例和投入或提取的金額，Holdings 會將各檔市值換算成台幣或美元，列出應買賣的股數，並用兩張圓餅圖對照調整前後的配置。
 
-Choose TWD or USD to value the portfolio. Each row shows the stock price in its quoted currency and the exchange rate into the selected currency. Select the circular arrows beside Currency to refresh prices and exchange rates together. Trade estimates allow fractional shares and exclude fees and taxes.
+**Angular 21 · TypeScript · Java 21 · Spring Boot · SQLite · Docker**
 
-Guests can use the full calculator. Sign in to save multiple portfolios, including unfinished drafts, and load them on another device. Each portfolio can mix stocks and ETFs across supported markets and stores its own holdings, desired weights, currency and cash flow.
+**免登入即可試算。** 加入 `2330` 和 `VOO`，填入現有股數，把期望比例設為 60% 和 40%。選擇台幣計價，先將金額設為 0，再改成投入 10,000 元，觀察哪些交易跟著改變。
 
-On the calculator, use the pencil to name or rename a portfolio and the disk to save it. Later saves update the same portfolio. Unnamed portfolios use the local date and time of their last save. Select the circled **+** below a saved portfolio to start another one. Select **×** and confirm to delete the current portfolio and return to a blank one.
+登入後可儲存多組配置與草稿。換裝置時，從[投資組合管理](https://holdings.alwaysdata.net/portfolio)開啟已存的組合，系統就會重新取得報價。
 
-Open **Portfolio management** at `/portfolio` from the avatar menu. Select a portfolio to open it in the calculator at `/` and refresh its quotes. Use the pencil on any row to rename that portfolio or **×** to delete it after confirmation. You can also delete unnamed portfolios.
+## 提取 200 元，為什麼還要買進？
 
-The sign-in form creates an account for a new username and verifies the password for a returning user. New passwords must have at least 10 characters, including at least one English letter and one digit. Symbols are optional. Account management supports changing the username or password and deleting the account with its saved portfolios.
+假設目前只持有 A，總市值為 1,000 元。提取 200 元後，希望 A、B 各占一半，兩檔的期望市值就都是 400 元。
 
-The calculator and portfolio list link to a bilingual [user guide](https://holdings.alwaysdata.net/guide). The Angular interface defaults to English and light mode. The top-right menu offers Traditional Chinese and a dark theme. These preferences are saved in the browser.
+![原有 1,000 元全數持有 A，賣出 A 收回 600 元、買進 B 支出 400 元，提取 200 元後 A、B 各占 50%](docs/rebalance.svg)
 
-## Java backend
+| 標的 | 假設股價 | 現有股數 | 期望股數 | 調整方式 |
+| --- | ---: | ---: | ---: | ---: |
+| A | 100 元 | 10 | 4 | 賣出 6 股 |
+| B | 50 元 | 0 | 8 | 買進 8 股 |
 
-Java 21 and Spring Boot serve Angular, quotes and saved accounts on the same origin. The account API reads the same private `accounts.sqlite` file as the PHP release. Password hashes, portfolio IDs, optional names and mixed-market holdings remain compatible. Use `/api/account` for account and portfolio operations and `/api/quote` for market data. Browser sessions expire when the backend changes or restarts.
+賣出 A 收回 600 元，買進 B 花掉 400 元，差額正好是要提取的 200 元。這個案例也收錄在[計算測試](client/src/rebalance.test.js)中。
 
-## Local development
+試算允許小數股，畫面最多顯示至小數點後兩位。結果未計入手續費、交易稅及成交價差。
 
-For a new installation, run `docker compose up --build`, then open [Holdings on localhost](http://localhost:1010). Compose creates a development database in the `sqlite-data` volume on the first run.
+## 技術設計
 
-If you used Compose before renaming the folder, keep the previous project name to reuse the same SQLite volume. For the old default, run `docker compose -p sharebalance up --build`. If you chose a custom project name, continue using it.
+Spring Boot 在同一個 JAR 提供 Angular 頁面和 API，帳號與組合存放在 SQLite。每次向 `main` 提交合併請求，GitHub Actions 會執行試算測試、建置前後端，再啟動打包好的服務測試 HTTP 介面。
 
-On Windows with Java 21 and Node.js 22.13+ or 24, run the following from the project root:
+| 設計問題 | 實作方式 |
+| --- | --- |
+| 調整比例時需要重新取得報價嗎？ | [Angular Signals](client/src/calculator.component.ts) 追蹤輸入，直接用現有報價呼叫[再平衡函式](client/src/rebalance.js)。計算和介面分開，可用固定價格驗算。 |
+| 多檔美股如何用相同匯率？ | [報價模組](client/src/calculator-quotes.ts)讓同一批更新共用相同代號的請求。下一次更新會重新取得股價與匯率。 |
+| 如何保留舊版帳號和持股？ | [SQLite 儲存層](server/src/main/java/io/github/aterayuccy/holdings/account/SqliteStore.java)將舊版單一組合轉為多組合結構。[HTTP 測試](server/tests/accounts.test.mjs)以暫存資料庫驗證舊密碼登入、組合讀寫和帳號間的資料隔離。 |
 
-```powershell
-$env:SHAREBALANCE_DATA_DIR = Join-Path $PWD '.runtime/local-sqlite'
-$env:SHAREBALANCE_ALLOW_CREATE = 'true'
-./server/start.ps1
-```
+## 在本機執行
 
-For the Angular development server, run `npm ci` and `npm run dev` in `client`. Open [localhost:5173](http://localhost:5173). The dev server forwards API requests to port 1010.
+在專案根目錄執行 `docker compose up --build`，再開啟 [localhost:1010](http://localhost:1010)。
 
-## Build and verify
-
-```powershell
-npm --prefix client ci
-npm --prefix client test
-./alwaysdata/build.ps1
-node --test server/tests/accounts.test.mjs
-```
-
-The build creates `server/target/demo-0.0.1-SNAPSHOT.jar` with Angular bundled inside. The HTTP suite launches the JAR on loopback using disposable SQLite files. It covers old passwords, multiple saved portfolios, the legacy single-portfolio format, and refusal to create an empty production database.
-
-## Deploy Java on the existing alwaysdata site
-
-1. Stage the tested JAR in a separate private release directory. Record the currently deployed JAR and the site's `SHAREBALANCE_DATA_DIR`. Use `/home/<account>/.sharebalance-data` with the current alwaysdata account name. After an account rename, verify the JAR path and the location of the existing `accounts.sqlite` file before restarting.
-2. Use `python3 alwaysdata/backup_sqlite.py /path/to/accounts.sqlite /private/backup/directory` to create and verify a consistent backup. Rehearse on a separate copy of that file named `accounts.sqlite`. Check Java readiness and the saved account and portfolio counts before cutover.
-3. Briefly stop site writes, take the final backup and keep it private. Change the original site's type to **User Program**. Set `JAVA_VERSION=21`, `SHAREBALANCE_DATA_DIR` to the existing private directory, `SHAREBALANCE_ALLOW_CREATE=false` and `SERVER_SERVLET_SESSION_COOKIE_SECURE=true`. Launch the staged JAR using the host's assigned port:
-
-   ```sh
-   java -Xms24m -Xmx96m -Xss512k -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -jar /path/to/holdings.jar --server.address=:: --server.port=$PORT
-   ```
-
-4. Check `/api/ready` for HTTP 200, sign in again and verify an existing portfolio, plus a save/reload on a test account. For rollback, select the previous Java release and keep the same SQLite file so writes made since deployment are retained. Use a backup for recovery only after reconciling any subsequent writes. [alwaysdata Java guide](https://help.alwaysdata.com/en/docs/web-hosting/languages/java/configuration/)
-
-The separately maintained MongoDB implementation is available on the [Java/MongoDB branch](https://github.com/aterayuccy/Holdings/tree/codex/java-mongodb).
+[開發、測試與部署](docs/development.md) · [安全性檢查](docs/security.md)
