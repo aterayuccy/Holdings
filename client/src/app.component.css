@@ -151,6 +151,11 @@ footer {
   .dialog-panel { --panel-padding: 22px; gap: 16px; }
   .account-actions .action { padding-inline: 14px; }
 }
+@media (max-width: 380px) {
+  .form-actions.edit { margin-top: 0; }
+  .form-actions.edit button { padding-inline: 10px; }
+  .profile-panel .hint { line-height: 1.4; }
+}
 @media (max-height: 500px) {
   .dialog-panel { --panel-padding: 14px; gap: 12px; }
 }
