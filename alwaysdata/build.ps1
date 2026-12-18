@@ -14,7 +14,7 @@ Push-Location (Join-Path $root 'server')
 try {
     & .\mvnw.cmd -B clean package
     if ($LASTEXITCODE -ne 0) { throw 'Java build or tests failed.' }
-    Get-Item -LiteralPath 'target/demo-0.0.1-SNAPSHOT.jar'
+    Get-Item -LiteralPath 'target/holdings.jar'
 } finally {
     Pop-Location
 }

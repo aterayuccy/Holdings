@@ -1,0 +1,37 @@
+name: Verify Holdings
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: npm --prefix client ci
+      - run: npm --prefix client test
+      - run: npm --prefix client run build
+      - name: Test and package the server with the Angular build
+        working-directory: server
+        run: sh ./mvnw -B clean package
+      - name: Test the packaged app over HTTP
+        run: node --test server/tests/accounts.test.mjs

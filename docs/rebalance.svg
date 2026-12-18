@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="832" height="288" viewBox="0 0 832 288"
+     role="img" aria-labelledby="title description" font-family="system-ui, 'Segoe UI', sans-serif">
+  <title id="title">Rebalancing while withdrawing NT$200</title>
+  <desc id="description">Start with 10 shares of A worth NT$1,000. Sell 6 shares of A for NT$600 and buy 8 shares of B for NT$400. Withdraw the NT$200 difference. The remaining 4 shares of A and 8 shares of B are worth NT$400 each, half of the NT$800 portfolio.</desc>
+
+  <rect x="1" y="1" width="830" height="286" rx="18" fill="#fff" stroke="#dce5ea" stroke-width="2"/>
+
+  <g text-anchor="middle" fill="#152b3a" font-weight="700">
+    <circle cx="134" cy="124" r="86" fill="none" stroke="#078387" stroke-width="28"/>
+    <text x="134" y="115" font-size="23" font-weight="500" fill="#526978">Before</text>
+    <text x="134" y="149" font-size="26">NT$1,000</text>
+    <circle cx="84" cy="255" r="8" fill="#078387"/>
+    <text x="148" y="264" font-size="24">A 100%</text>
+  </g>
+
+  <g fill="#152b3a" font-size="24">
+    <text x="416" y="57" text-anchor="middle" font-weight="600" fill="#526978">Cash flow (NT$)</text>
+    <text x="258" y="108">Sell 6 shares of A</text>
+    <text x="258" y="155">Buy 8 shares of B</text>
+    <g text-anchor="end" font-weight="600" font-size="26">
+      <text x="574" y="108">+600</text>
+      <text x="574" y="155">−400</text>
+    </g>
+    <path d="M258 179H574" stroke="#c7d6de" stroke-width="2"/>
+    <g fill="#006d70" font-weight="700" font-size="28">
+      <text x="258" y="222">Withdraw</text>
+      <text x="574" y="222" text-anchor="end">200</text>
+    </g>
+  </g>
+
+  <g text-anchor="middle" fill="#152b3a" font-weight="700">
+    <g fill="none" stroke-width="28">
+      <path d="M698 38a86 86 0 0 0 0 172" stroke="#078387"/>
+      <path d="M698 38a86 86 0 0 1 0 172" stroke="#152b3a"/>
+    </g>
+    <text x="698" y="115" font-size="23" font-weight="500" fill="#526978">After</text>
+    <text x="698" y="149" font-size="26">NT$800</text>
+    <circle cx="597" cy="255" r="8" fill="#078387"/>
+    <text x="654" y="264" font-size="24">A 50%</text>
+    <circle cx="709" cy="255" r="8"/>
+    <text x="766" y="264" font-size="24">B 50%</text>
+  </g>
+</svg>
