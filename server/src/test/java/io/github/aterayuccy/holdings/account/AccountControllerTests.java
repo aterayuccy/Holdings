@@ -64,6 +64,24 @@ class AccountControllerTests {
     }
 
     @Test
+    void unknownUsernamesCannotTriggerRegistrationThroughEitherLoginAction() throws Exception {
+        var session = new MockHttpSession();
+        String guest = mvc.perform(get("/api/account").session(session))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String token = json.readTree(guest).get("csrf").asText();
+        for (String action : new String[]{"login", "sign-in"}) {
+            mvc.perform(post("/api/account").param("action", action).session(session)
+                    .contentType("application/json").header("X-CSRF-Token", token)
+                    .content("{\"username\":\"Alice\",\"password\":\"examplePass123\"}"))
+                    .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.error").value("credentials_invalid"));
+        }
+        verify(store, times(2)).findUsername("Alice");
+        verify(store, never()).createAccount(any(), any());
+        verify(attempts, times(2)).limit(eq("authenticate"), anyString(), eq(40));
+        verifyNoMoreInteractions(attempts);
+    }
+
+    @Test
     void loginRotatesTokensChecksPortfolioOwnerAndExpiresOnPasswordVersionChange() throws Exception {
         var session = new MockHttpSession();
         String guestId = session.getId();

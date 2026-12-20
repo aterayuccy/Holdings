@@ -73,14 +73,14 @@
   </a></footer>
 }
 
-@let editTitle = mode === 'rename' ? t.rename : mode === 'password' ? t.passwordChange : null;
-<dialog #dialog class="account-dialog" [attr.aria-label]="editTitle ?? (username ? t.manage : t.login)" (cancel)="cancelDialog($event)" (close)="onDialogClosed()">
+<dialog #dialog class="account-dialog" [attr.aria-label]="dialogTitle" (cancel)="cancelDialog($event)" (close)="onDialogClosed()">
   @if (dialogOpen) {
-    <div class="dialog-panel" [class.profile-panel]="mode === 'account' || editTitle !== null">
+    @let auth = isAuthForm;
+    <div class="dialog-panel" [class.profile-panel]="!auth" [class.rename-panel]="mode === 'rename'">
       <header class="dialog-header">
         @if (username) {
           <div class="account-heading"><span class="avatar" aria-hidden="true">{{ initial }}</span><h2 class="dialog-title">{{ username }}</h2></div>
-        } @else { <h2 class="dialog-title">{{ t.login }}</h2> }
+        } @else { <h2 class="dialog-title">{{ dialogTitle }}</h2> }
         <button class="close" type="button" [attr.aria-label]="t.close" (click)="closeDialog()" [disabled]="busy">×</button>
       </header>
       @if (username && mode === 'account') {
@@ -96,31 +96,36 @@
           </button>
         </div>
       } @else {
-        <form (submit)="submit($event)" [class.login-form]="mode === 'login'" #accountForm>
+        <form (submit)="submit($event)" [class.auth-form]="auth" #accountForm>
           @if (mode === 'delete') {
-            <h3 class="form-title danger-text">{{ t.remove }}</h3>
-            <p class="hint">{{ t.deleteWarning }}</p>
+            <p id="delete-warning" class="delete-warning">{{ t.deleteWarning }}</p>
           }
-          @if (mode === 'login' || mode === 'rename') {
+          @if (auth || mode === 'rename') {
             <label>{{ mode === 'rename' ? t.newName : t.name }}
               <input autofocus required type="text" name="username" [attr.autocomplete]="mode === 'rename' ? 'off' : 'username'" autocapitalize="none" spellcheck="false" />
             </label>
           }
-          <label>{{ mode === 'login' ? t.pass : t.currentPass }}
-            <input type="password" required name="password" autocomplete="current-password"
-              [attr.aria-describedby]="mode === 'login' ? 'password-rules' : null" />
+          <label>{{ auth ? t.pass : t.currentPass }}
+            <input type="password" required name="password"
+              [attr.autocomplete]="mode === 'register' ? 'new-password' : 'current-password'"
+              [attr.aria-describedby]="mode === 'register' ? 'password-rules' : mode === 'delete' ? 'delete-warning' : null" />
           </label>
           @if (mode === 'password') {
             <label>{{ t.newPass }}
               <input required type="password" name="newPassword" autocomplete="new-password" aria-describedby="password-rules" />
             </label>
           }
-          @if (mode === 'login' || mode === 'password') {
-            <p id="password-rules" class="hint">{{ mode === 'login' ? t.signInHint + (lang === 'en' ? ' ' : '') + t.passHint : t.passHint }}</p>
+          @if (mode === 'register' || mode === 'password') {
+            <p id="password-rules" class="hint">{{ t.passHint }}</p>
           }
-          <div class="form-actions" [class.sign-in]="mode === 'login'" [class.edit]="editTitle !== null">
-            @if (username) { <button type="button" class="action" (click)="selectMode('account')" [disabled]="busy">{{ t.cancel }}</button> }
+          <div class="form-actions">
+            @if (!auth) { <button type="button" class="action" (click)="selectMode('account')" [disabled]="busy">{{ t.cancel }}</button> }
             <button type="submit" class="submit" [class.danger]="mode === 'delete'" [disabled]="busy" [attr.aria-busy]="busy">{{ submitLabel }}</button>
+            @if (auth) {
+              <button type="button" class="auth-switch" [disabled]="busy" (click)="selectMode(mode === 'login' ? 'register' : 'login')">
+                {{ mode === 'login' ? t.register : t.login }}
+              </button>
+            }
           </div>
         </form>
       }

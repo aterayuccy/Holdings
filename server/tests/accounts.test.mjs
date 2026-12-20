@@ -167,32 +167,42 @@ test('only public pages are listed and only the configured site owner can verify
   assert.equal((await fetch(origin + '/google456def.html')).status, 404)
 })
 
-test('combined sign-in only creates new usernames and checks existing passwords', async t => {
+test('only explicit registration creates accounts and both login actions verify credentials', async t => {
   const { origin } = await startAccountServer(t)
   assert.equal((await fetch(origin + '/google123abc.html')).status, 404)
   const alice = browser(origin)
   const other = browser(origin)
   const [guest] = await Promise.all([alice('session'), other('session')])
   const credentials = { username: 'Alice', password: 'Abcd1234!?' }
-  await alice('sign-in', credentials, { csrf: 'wrong', status: 403 })
-  const weak = await alice('sign-in', { ...credentials, password: 'tooShort1' }, { status: 422 })
+  for (const action of ['login', 'sign-in']) {
+    await alice(action, credentials, { csrf: 'wrong', status: 403 })
+    const missing = await alice(action, credentials, { status: 401 })
+    assert.equal(missing.error, 'credentials_invalid')
+    assert.deepEqual(await alice('session'), guest)
+  }
+  const weak = await alice('register', { ...credentials, password: 'tooShort1' }, { status: 422 })
   assert.equal(weak.error, 'password_invalid')
-  assert.equal((await alice('session')).accountId, null)
-
-  const [first, second] = await Promise.all([
-    alice('sign-in', credentials),
-    other('sign-in', { ...credentials, username: 'alice' }),
-  ])
+  const first = await alice('register', credentials)
   assert.ok(Number.isSafeInteger(first.accountId))
-  assert.equal(first.accountId, second.accountId)
-  assert.equal(first.username, second.username)
+  assert.equal(first.username, credentials.username)
   assert.notEqual(first.csrf, guest.csrf)
-  assert.equal((await alice('session')).accountId, first.accountId)
-  await other('logout', {})
+  assert.deepEqual(await alice('session'), first)
+
+  const duplicate = await other('register', { ...credentials, username: 'alice' }, { status: 409 })
+  assert.equal(duplicate.error, 'username_taken')
+  assert.equal((await other('session')).accountId, null)
   const wrong = await other('sign-in', { username: 'ALICE', password: 'anotherPass12' }, { status: 401 })
   assert.equal(wrong.error, 'credentials_invalid')
   assert.equal((await other('session')).accountId, null)
-  assert.equal((await other('sign-in', credentials)).accountId, first.accountId)
+  await alice('logout', {})
+  const sessions = await Promise.all([
+    alice('login', credentials),
+    other('sign-in', { ...credentials, username: 'alice' }),
+  ])
+  for (const session of sessions) {
+    assert.equal(session.accountId, first.accountId)
+    assert.equal(session.username, first.username)
+  }
   const rejected = await other('password', { currentPassword: credentials.password, newPassword: 'abcde12!?' }, { status: 422 })
   assert.equal(rejected.error, 'password_invalid')
   const newPassword = 'NewPass!42'

@@ -81,16 +81,23 @@
 .dialog-header { display: grid; grid-template-columns: 36px minmax(0,1fr) 36px; align-items: center; }
 .dialog-header > .dialog-title { grid-column: 2; text-align: center; }
 .dialog-title { overflow-wrap: anywhere; margin: 0; font-size: 1.5rem; line-height: 1.3; font-weight: 650; letter-spacing: -.02em; }
-.account-heading { grid-column: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; text-align: center; }
-.account-heading .avatar { width: 60px; height: 60px; font-size: 1.65rem; }
+.account-heading { grid-area: 1 / 1 / 2 / -1; padding-block-start: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; text-align: center; }
+.account-heading .avatar { width: 84px; height: 84px; font-size: 2.25rem; }
+.account-heading .dialog-title { max-width: 100%; font-size: 1.875rem; line-height: 1.2; }
 .close { width: 36px; height: 36px; padding: 0; border: none; border-radius: 50%; color: var(--muted); background: var(--surface-alt); font-size: 1.4rem; line-height: 1; }
 .dialog-panel form, .account-actions { display: grid; gap: 16px; }
 .dialog-panel form { min-width: 0; margin-block: auto; }
 .dialog-panel label { display: grid; gap: 7px; font-size: .95rem; font-weight: 550; }
 .dialog-panel input:focus, .settings-menu select:focus { border-color: var(--accent); }
 .dialog-panel input { min-width: 0; width: 100%; min-height: 46px; padding: 9px 14px; font-size: 1rem; font-weight: 400; }
-.hint, .notice { margin: 0; font-size: .89rem; line-height: 1.55; }
+.hint, .notice, .delete-warning { margin: 0; font-size: .89rem; line-height: 1.55; }
 .hint { color: var(--muted); }
+.delete-warning {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  color: var(--danger);
+}
 .notice { text-align: center; }
 .notice.error { color: var(--danger); }
 .notice.success { color: var(--success); }
@@ -99,11 +106,11 @@
 /* Keep the profile centered when a short viewport makes only the form scroll. */
 .account-dialog:has(.profile-panel) { scrollbar-gutter: stable both-edges; }
 .profile-panel { padding-inline: max(12px, (100% - 430px) / 2); }
-.profile-panel .account-heading { grid-area: 1 / 1 / 2 / -1; padding-block-start: 12px; }
-.profile-panel .avatar { width: 84px; height: 84px; font-size: 2.25rem; }
-.profile-panel .dialog-title { max-width: 100%; font-size: 1.875rem; line-height: 1.2; }
 .profile-panel form { margin-block: auto 0; }
 .profile-panel form:has(.hint) { gap: 9px; }
+/* Move the rename actions down without shifting the fields above them. */
+.rename-panel { padding-block-end: 14px; }
+.rename-panel .form-actions { padding-block-start: calc(var(--panel-padding) - 14px); }
 .account-heading + .close { grid-area: 1 / 3; align-self: start; }
 .action, .submit { min-height: 44px; padding: 10px 18px; border-radius: 11px; border: 1px solid var(--border); font: inherit; }
 .action { color: var(--text); background: var(--surface); }
@@ -111,19 +118,20 @@
 .account-actions .action { min-height: 48px; display: flex; align-items: center; text-align: start; gap: 15px; }
 .account-actions svg { width: 22px; height: 22px; color: var(--accent); flex-shrink: 0; }
 .account-actions .action::after { margin-left: auto; content: ''; width: 8px; height: 8px; border-style: solid; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); opacity: .65; }
-.action.danger, .danger-text, .action.danger svg { color: var(--danger); }
+.action.danger, .action.danger svg { color: var(--danger); }
 .action.danger:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); }
 .submit { border-color: transparent; color: var(--accent-text); background: var(--accent); font-weight: 600; }
 .submit:hover:enabled { background: color-mix(in srgb, var(--accent) 87%, var(--text)); }
 .submit.danger { color: white; background: #af283b; }
 .submit.danger:hover:enabled { background: #962034; }
 button:disabled { cursor: wait; opacity: .65; }
-.form-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 6px; }
-.form-title { margin: 0; font-size: 1.05rem; }
-.dialog-panel .login-form { display: flex; flex-direction: column; flex: 1; margin-block: 0; }
-.login-form > label:first-child, .form-actions.sign-in { margin-top: auto; }
-.form-actions.sign-in, .form-actions.edit { justify-content: center; }
-.sign-in .submit { min-width: max(5.25rem, 28%); padding-inline: 14px; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+.dialog-panel .auth-form { display: flex; flex-direction: column; flex: 1; margin-block: 0; }
+.auth-form > label:first-child, .auth-form .form-actions { margin-top: auto; }
+.auth-form .form-actions { flex-direction: column; align-items: center; gap: 4px; }
+.auth-form .submit { min-width: max(5.25rem, 28%); padding-inline: 14px; }
+.auth-switch { border: 0; background: transparent; color: var(--accent); padding: 8px 16px; font-size: .93rem; text-decoration: underline; text-underline-offset: 3px; }
+.auth-switch:hover:enabled { color: var(--text); }
 footer {
   position: sticky;
   bottom: 0;
@@ -152,9 +160,9 @@ footer {
   .account-actions .action { padding-inline: 14px; }
 }
 @media (max-width: 380px) {
-  .form-actions.edit { margin-top: 0; }
-  .form-actions.edit button { padding-inline: 10px; }
-  .profile-panel .hint { line-height: 1.4; }
+  .profile-panel .form-actions { margin-top: 0; }
+  .profile-panel .form-actions button { padding-inline: 10px; }
+  .hint, .delete-warning { line-height: 1.4; }
 }
 @media (max-height: 500px) {
   .dialog-panel { --panel-padding: 14px; gap: 12px; }

@@ -4,20 +4,20 @@ import { CalculatorComponent } from './calculator.component';
 import { AccountApiError, AccountSession, accountRequest, getSession } from './account-api';
 
 type Page = '/' | '/portfolio' | '/guide';
-type Mode = 'login' | 'account' | 'rename' | 'password' | 'delete';
+type Mode = 'login' | 'register' | 'account' | 'rename' | 'password' | 'delete';
 type Lang = 'en' | 'zh';
 const copy = {
   en: {
     menu: 'Open menu', accountMenu: 'Account menu', manage: 'Account management',
     language: 'Language', theme: 'Theme', light: 'Light', dark: 'Dark', portfolios: 'Portfolio management',
-    guide: 'User guide', signInHint: 'A new username creates an account automatically.',
+    guide: 'User guide', register: 'Sign up',
     loading: 'Loading…', signInRequired: 'Sign in to see your saved portfolios.',
     login: 'Sign in', logout: 'Sign out', name: 'Username', newName: 'New username',
     pass: 'Password', currentPass: 'Current password', newPass: 'New password', rename: 'Change username',
     passwordChange: 'Change password', remove: 'Delete account', close: 'Close', cancel: 'Cancel',
-    deleteWarning: 'Deleting your account permanently removes your username and all your saved portfolios. Enter your current password to confirm.',
+    deleteWarning: 'Your account and all saved portfolios will be permanently deleted. Enter your current password to confirm.',
     passHint: 'Use at least 10 characters, including an English letter and a digit. Symbols are optional.',
-    busy: 'Please wait…', confirmDelete: 'Permanently delete account', save: 'Save changes',
+    busy: 'Please wait…', confirmDelete: 'Delete', save: 'Save changes',
     renamed: 'Username updated.', passwordChanged: 'Password updated.',
     username_invalid: 'Use 1–40 letters, numbers, periods, hyphens or underscores for your username.',
     username_taken: 'That username is already in use.', password_invalid: 'Enter at least 10 characters with an English letter and a digit.',
@@ -29,14 +29,14 @@ const copy = {
   zh: {
     menu: '開啟選單', accountMenu: '帳號選單', manage: '帳號管理',
     language: '語系', theme: '色系', light: '淺色', dark: '深色', portfolios: '投資組合管理',
-    guide: '使用說明', signInHint: '輸入新的使用者名稱，系統會自動註冊並登入。',
+    guide: '使用說明', register: '註冊',
     loading: '載入中…', signInRequired: '登入後即可查看已儲存的投資組合。',
     login: '登入', logout: '登出', name: '使用者名稱', newName: '新使用者名稱',
     pass: '密碼', currentPass: '目前密碼', newPass: '新密碼', rename: '更改使用者名稱',
     passwordChange: '更改密碼', remove: '刪除帳號', close: '關閉', cancel: '取消',
     deleteWarning: '刪除後，帳號和所有已儲存的投資組合都會永久移除。請輸入目前密碼以確認。',
     passHint: '密碼至少 10 碼，須包含英文字母和數字各至少一個，可加入符號。',
-    busy: '處理中…', confirmDelete: '永久刪除帳號', save: '儲存變更',
+    busy: '處理中…', confirmDelete: '刪除', save: '儲存變更',
     renamed: '使用者名稱已更新。', passwordChanged: '密碼已更新。',
     username_invalid: '使用者名稱限 1～40 個字元，可用文字、數字、半形句點、連字號或底線。',
     username_taken: '這個使用者名稱已有人使用。', password_invalid: '請輸入至少 10 碼，並包含英文字母和數字。',
@@ -85,9 +85,20 @@ export class AppComponent implements OnInit {
   get t() { return copy[this.lang]; }
   get notice() { return this.message ? this.t[this.message] : ''; }
   get initial() { return Array.from(this.username ?? '')[0] ?? ''; }
+  get isAuthForm() { return this.mode === 'login' || this.mode === 'register'; }
+  get dialogTitle() {
+    switch (this.mode) {
+      case 'login': return this.t.login;
+      case 'register': return this.t.register;
+      case 'account': return this.t.manage;
+      case 'rename': return this.t.rename;
+      case 'password': return this.t.passwordChange;
+      case 'delete': return this.t.remove;
+    }
+  }
   get submitLabel() {
     if (this.busy) return this.t.busy;
-    if (this.mode === 'login') return this.t.login;
+    if (this.isAuthForm) return this.dialogTitle;
     return this.mode === 'delete' ? this.t.confirmDelete : this.t.save;
   }
 
@@ -209,17 +220,18 @@ export class AppComponent implements OnInit {
     const fields = new FormData(event.target as HTMLFormElement);
     const name = String(fields.get('username') ?? '').trim();
     const currentPassword = String(fields.get('password') ?? '');
-    const newPassword = String(fields.get('newPassword') ?? '');
     const action = this.mode;
     if (action === 'account') return;
-    if (action === 'password' && (Array.from(newPassword).length < 10 ||
+    const newPassword = action === 'register' ? currentPassword : String(fields.get('newPassword') ?? '');
+    if ((action === 'register' || action === 'password') && (Array.from(newPassword).length < 10 ||
         !/[a-zA-Z]/.test(newPassword) || !/[0-9]/.test(newPassword))) {
       this.showError(new AccountApiError('password_invalid'));
       return;
     }
     let data: Record<string, unknown>;
     switch (action) {
-      case 'login': data = { username: name, password: currentPassword }; break;
+      case 'login':
+      case 'register': data = { username: name, password: currentPassword }; break;
       case 'rename': data = { username: name, currentPassword }; break;
       case 'password': data = { currentPassword, newPassword }; break;
       case 'delete': data = { currentPassword }; break;
@@ -227,7 +239,7 @@ export class AppComponent implements OnInit {
     this.busy = true;
     this.message = null;
     try {
-      await accountRequest<AccountSession>(action === 'login' ? 'sign-in' : action, data);
+      await accountRequest<AccountSession>(action, data);
       if (action === 'rename' || action === 'password') {
         this.selectMode('account');
         this.successful = true;
@@ -236,7 +248,9 @@ export class AppComponent implements OnInit {
         this.closeDialog();
       }
     } catch (error) {
-      if (!this.username && action !== 'login') this.selectMode('login');
+      // A session refresh can pick up a sign-in or sign-out from another tab.
+      if (this.username && this.isAuthForm) this.selectMode('account');
+      if (!this.username && !this.isAuthForm) this.selectMode('login');
       this.showError(error);
     } finally { this.busy = false; this.cd.markForCheck(); }
   }
