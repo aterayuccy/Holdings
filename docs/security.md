@@ -33,7 +33,7 @@
 
 - 前端正式依賴執行 `npm audit --omit=dev` 為 0 項。包含開發工具時，稽核列出 15 個受影響套件，其中 1 個高風險、14 個中風險。高風險的 [tar](https://github.com/advisories/GHSA-25mm-r35j-6hgm) 位於建置工具依賴鏈，未包入瀏覽器程式。保留相容版本，後續應在相容的 Angular 工具鏈更新後重新稽核，僅從可信來源安裝與解壓建置輸入。
 - Java 更新至 Spring Boot 3.5.16、Tomcat 10.1.63、Jackson 2.21.10 與 Log4j 2.26.1。執行期套件版本與 OSV 比對後，仍有三則 Spring Framework 公告，分別涉及 [EscapedErrors](https://spring.io/security/cve-2026-59281/)、[SSE 視圖片段](https://spring.io/security/cve-2026-47890/) 和 [XsltView](https://spring.io/security/cve-2026-47884/)。當時的程式未使用這三項功能。由於 [Spring Boot 3.5 已結束開源維護](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/)，建議另行驗證並升級至仍受支援的主版本。
-- 陌生使用者名稱會觸發自動註冊。這項產品設計讓人有機會判斷名稱是否已被使用。現有驗證限流可降低大量嘗試的風險，無法消除此差異。
+- 登入時，帳號不存在或密碼錯誤都會顯示相同訊息。註冊時會提示使用者名稱是否已被使用，因此仍可透過註冊判斷名稱是否存在。現有註冊次數限制可降低大量嘗試的風險。
 - 內容安全政策限制腳本同源，保留 Angular 元件所需的行內樣式表。公開報價仍仰賴第三方服務的可用性。服務擴大前應在代管入口檢視流量限制與資源使用狀況。
 
 ### 驗證方式
